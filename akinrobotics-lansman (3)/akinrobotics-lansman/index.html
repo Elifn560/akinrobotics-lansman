@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AKINROBOTICS · 24 Aralık Lansman Etkinliği</title>
+  <meta name="description" content="AKINROBOTICS lansman etkinliği: etkinlik akışı, şirket bilgileri ve AKINCI-5, MyAda ve MIDA robotlarının 3D incelemesi.">
+  <meta name="theme-color" content="#f4f6f9">
+  <meta property="og:title" content="AKINROBOTICS · 24 Aralık Lansman Etkinliği">
+  <meta property="og:description" content="Etkinlik akışını inceleyin, robotlarımızı 3D olarak keşfedin.">
+  <meta property="og:image" content="assets/images/hero-robots-1200.webp">
+  <link rel="icon" type="image/png" href="assets/logo/favicon.png">
+
+  <!-- İlk açılışta yalnızca bunlar indirilir: CSS, bir font, logo ve karşılama görseli -->
+  <link rel="preload" href="assets/fonts/exo-2-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="assets/images/hero-robots-700.webp"
+        imagesrcset="assets/images/hero-robots-700.webp 700w, assets/images/hero-robots-1200.webp 1200w"
+        imagesizes="(min-width: 960px) 560px, 92vw" fetchpriority="high">
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Three.js yalnızca bir robot açıldığında indirilir (js/scene.js içinden) -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./js/vendor/three/three.module.min.js",
+      "three/addons/": "./js/vendor/three/addons/"
+    }
+  }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#icerik">İçeriğe geç</a>
+
+  <!-- ================= ÜST MENÜ ================= -->
+  <header class="site-header" id="siteHeader">
+    <div class="container site-header__inner">
+      <a class="brand" href="#top" aria-label="AKINROBOTICS ana sayfa">
+        <img src="assets/logo/akinrobotics-logo-dark.webp" alt="AKINROBOTICS" width="600" height="270">
+      </a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Menüyü aç">
+        <span></span><span></span><span></span>
+      </button>
+      <a class="header-cta" data-survey href="https://survey.roboliza.com/survey/6b2928ca660dec71fe5462ec" target="_blank" rel="noopener">Ankete Katıl</a>
+      <nav class="main-nav" id="mainNav" aria-label="Ana menü">
+        <a href="#hakkimizda">Hakkımızda</a>
+        <a href="#akis">Etkinlik Akışı</a>
+        <a href="#anket">Değerlendirme</a>
+        <a href="#robotlar">Robotlarımız</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="icerik">
+    <!-- ================= KARŞILAMA (metinleri buradan düzenleyin) ================= -->
+    <section class="hero" id="top">
+      <div class="container hero__grid">
+        <div class="hero__text">
+          <img class="hero__logo" src="assets/logo/akinrobotics-logo-dark.webp" alt="AKINROBOTICS" width="600" height="270">
+          <p class="eyebrow">24 ARALIK · LANSMAN ETKİNLİĞİ</p>
+          <h1 class="hero__title">Hoş Geldiniz</h1>
+          <p class="hero__lead">AKINROBOTICS'in yeni nesil robotları AKINCI-5, MyAda ve MIDA ile tanışın. Etkinlik akışını inceleyin, ardından robotlarımızı 3D olarak keşfedin.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#akis">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+              Etkinlik Akışını Görüntüle
+            </a>
+            <a class="btn btn--ghost" href="#robotlar">
+              Robotlarımızı Keşfedin
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+            </a>
+          </div>
+        </div>
+        <figure class="hero__visual">
+          <img src="assets/images/hero-robots-700.webp"
+               srcset="assets/images/hero-robots-700.webp 700w, assets/images/hero-robots-1200.webp 1200w"
+               sizes="(min-width: 960px) 560px, 92vw"
+               width="1200" height="649" alt="MIDA, AKINCI-5 ve MyAda robotları" fetchpriority="high" decoding="async">
+        </figure>
+      </div>
+    </section>
+
+    <!-- ================= HAKKIMIZDA ================= -->
+    <section class="section" id="hakkimizda" aria-labelledby="aboutTitle">
+      <div class="container about">
+        <div class="about__text">
+          <p class="eyebrow">HAKKIMIZDA</p>
+          <h2 class="section__title" id="aboutTitle">AKINROBOTICS</h2>
+          <p class="about__lead" id="aboutLead"></p>
+          <div id="aboutBody"></div>
+          <a class="link-arrow" id="siteLink" target="_blank" rel="noopener">akinrobotics.com
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+        </div>
+        <ul class="about__grid" id="aboutGrid"></ul>
+      </div>
+    </section>
+
+    <!-- ================= ETKİNLİK AKIŞI ================= -->
+    <section class="section section--tint" id="akis" aria-labelledby="akisTitle">
+      <div class="container">
+        <header class="section__head">
+          <p class="eyebrow" id="scheduleMeta">24 ARALIK</p>
+          <h2 class="section__title" id="akisTitle">Etkinlik Akışı</h2>
+        </header>
+        <div class="schedule" id="schedule"></div>
+      </div>
+    </section>
+
+    <!-- ================= ETKİNLİK DEĞERLENDİRME ANKETİ ================= -->
+    <section class="section section--tint" id="anket" aria-labelledby="surveyTitle">
+      <div class="container">
+        <div class="survey">
+          <div class="survey__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 6H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2"/><path d="M9 13l2 2 4-4"/></svg>
+          </div>
+          <div class="survey__text">
+            <p class="eyebrow">ETKİNLİK DEĞERLENDİRMESİ</p>
+            <h2 class="section__title" id="surveyTitle">Etkinliği Değerlendirin</h2>
+            <p id="surveyText"></p>
+          </div>
+          <div class="survey__action">
+            <a class="btn btn--primary btn--lg" data-survey href="https://survey.roboliza.com/survey/6b2928ca660dec71fe5462ec" target="_blank" rel="noopener">
+              Ankete Katıl
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+            </a>
+            <span class="survey__note">Anket yeni sekmede açılır.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ROBOTLARIMIZ ================= -->
+    <section class="section" id="robotlar" aria-labelledby="robotsTitle">
+      <div class="container">
+        <header class="section__head">
+          <p class="eyebrow">ROBOTLARIMIZ</p>
+          <h2 class="section__title" id="robotsTitle">Yeni Nesil Robotlarımız</h2>
+          <p class="section__sub">Detayları incelemek istediğiniz robotu seçin. 3D model yalnızca açtığınız robot için yüklenir.</p>
+        </header>
+        <div class="robot-grid" id="robotGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <img src="assets/logo/akinrobotics-logo-dark.webp" alt="AKINROBOTICS" width="600" height="270" loading="lazy">
+      <nav aria-label="Alt menü">
+        <a href="#hakkimizda">Hakkımızda</a>
+        <a href="#akis">Etkinlik Akışı</a>
+        <a href="#anket">Değerlendirme</a>
+        <a href="#robotlar">Robotlarımız</a>
+      </nav>
+      <p>© <span id="year">2026</span> AKINROBOTICS</p>
+    </div>
+  </footer>
+
+  <!-- ================= 3D ROBOT İNCELEME EKRANI (açılınca yüklenir) ================= -->
+  <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="viewerName" hidden>
+    <header class="viewer__bar">
+      <button class="btn-back" id="viewerBack" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>Tüm Robotlar</span>
+      </button>
+      <div class="viewer__title">
+        <p class="viewer__cat" id="viewerCat"></p>
+        <h2 class="viewer__name" id="viewerName"></h2>
+      </div>
+      <div class="viewer__switch">
+        <button class="icon-btn" id="viewerPrev" type="button" aria-label="Önceki robot"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="icon-btn" id="viewerNext" type="button" aria-label="Sonraki robot"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </header>
+    <div class="viewer__body">
+      <div class="viewer__stage" id="viewerStage">
+        <div class="viewer__status" id="viewerStatus" role="status" aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <p id="viewerStatusText">3D model yükleniyor</p>
+          <div class="progress"><div class="progress__bar" id="viewerProgress"></div></div>
+          <button class="btn btn--ghost btn--sm" id="viewerRetry" type="button" hidden>Tekrar dene</button>
+        </div>
+        <div class="viewer__tools">
+          <button class="chip" id="viewerSpin" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>360°
+          </button>
+          <button class="chip" id="viewerReset" type="button" aria-label="Görünümü sıfırla">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Sıfırla
+          </button>
+          <span class="viewer__hint">Sürükleyerek çevirin · iki parmakla yakınlaştırın</span>
+        </div>
+      </div>
+      <aside class="viewer__info">
+        <div class="tabs" role="tablist" aria-label="Robot bilgileri" id="viewerTabs"></div>
+        <div class="tabpanel" id="viewerPanel" role="tabpanel"></div>
+        <a class="link-arrow viewer__official" id="viewerOfficial" target="_blank" rel="noopener">Resmî ürün sayfası
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+      </aside>
+    </div>
+  </div>
+
+  <noscript><p class="noscript">Robotların 3D incelemesi için JavaScript gereklidir.</p></noscript>
+</body>
+</html>
