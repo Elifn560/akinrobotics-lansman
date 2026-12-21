@@ -1,349 +1,169 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#050b18">
-<title>AkınRobotics | Lansman</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AKINROBOTICS · Lansman Dijital Showroom</title>
+  <meta name="description" content="AKINROBOTICS lansman etkinliği interaktif 3D robot showroom'u.">
+  <meta name="theme-color" content="#030814">
+  <meta property="og:title" content="AKINROBOTICS · Lansman Dijital Showroom">
+  <meta property="og:description" content="Robotları gerçek 3D modelleriyle 360 derece inceleyin.">
+  <link rel="icon" type="image/png" href="assets/logo/akinrobotics-logo-white.png">
+  <link rel="preload" href="assets/fonts/exo-2-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/rajdhani-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
 
-<style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  background: #050b18;
-  color: #fff;
-  font-family: Arial, sans-serif;
-  overflow-x: hidden;
-}
-
-header {
-  height: 85px;
-  padding: 0 8%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid rgba(0,200,255,.15);
-  background: rgba(5,11,24,.95);
-}
-
-.logo {
-  font-size: 25px;
-  font-weight: bold;
-  letter-spacing: 2px;
-}
-
-.logo span {
-  color: #00d9ff;
-}
-
-nav {
-  display: flex;
-  gap: 30px;
-}
-
-nav a {
-  color: #aab9ce;
-  text-decoration: none;
-  font-size: 13px;
-  transition: .3s;
-}
-
-nav a:hover {
-  color: #00d9ff;
-}
-
-.hero {
-  min-height: 650px;
-  padding: 100px 8%;
-  display: flex;
-  align-items: center;
-  position: relative;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 80% 50%,
-    rgba(0,130,200,.2), transparent 45%),
-    linear-gradient(120deg,#050b18,#09172c);
-}
-
-.hero::before {
-  content: "";
-  position: absolute;
-  width: 450px;
-  height: 450px;
-  right: 5%;
-  border: 1px solid rgba(0,217,255,.15);
-  border-radius: 50%;
-  box-shadow:
-    0 0 80px rgba(0,180,255,.12),
-    inset 0 0 80px rgba(0,180,255,.08);
-}
-
-.hero-content {
-  position: relative;
-  z-index: 2;
-  max-width: 750px;
-}
-
-.tag {
-  color: #00d9ff;
-  letter-spacing: 5px;
-  font-size: 12px;
-  margin-bottom: 25px;
-}
-
-h1 {
-  font-size: clamp(45px,7vw,85px);
-  line-height: 1.08;
-  margin-bottom: 25px;
-}
-
-h1 span {
-  color: #00d9ff;
-}
-
-.hero p {
-  color: #aab9ce;
-  line-height: 1.8;
-  max-width: 520px;
-  font-size: 16px;
-}
-
-.button {
-  display: inline-block;
-  margin-top: 35px;
-  padding: 16px 30px;
-  color: #00101b;
-  background: #00d9ff;
-  text-decoration: none;
-  font-weight: bold;
-  border-radius: 4px;
-  transition: .3s;
-}
-
-.button:hover {
-  background: #fff;
-  box-shadow: 0 0 25px rgba(0,217,255,.5);
-}
-
-section {
-  padding: 100px 8%;
-}
-
-.section-title {
-  text-align: center;
-  margin-bottom: 55px;
-}
-
-.section-title small {
-  color: #00d9ff;
-  letter-spacing: 4px;
-}
-
-.section-title h2 {
-  font-size: 38px;
-  margin-top: 15px;
-}
-
-.robots {
-  display: grid;
-  grid-template-columns: repeat(2,1fr);
-  gap: 30px;
-}
-
-.robot-card {
-  min-height: 330px;
-  border: 1px solid rgba(0,217,255,.2);
-  background: linear-gradient(145deg,#101d32,#08111f);
-  padding: 40px;
-  border-radius: 10px;
-  transition: .3s;
-}
-
-.robot-card:hover {
-  border-color: #00d9ff;
-  transform: translateY(-5px);
-  box-shadow: 0 10px 40px rgba(0,180,255,.1);
-}
-
-.robot-card .number {
-  font-size: 13px;
-  color: #00d9ff;
-  letter-spacing: 3px;
-}
-
-.robot-card h3 {
-  font-size: 32px;
-  margin: 25px 0 15px;
-}
-
-.robot-card p {
-  color: #aab9ce;
-  line-height: 1.8;
-}
-
-.museum {
-  text-align: center;
-  background:
-    radial-gradient(ellipse at center,
-    rgba(0,130,200,.13), transparent 65%),
-    #081323;
-}
-
-.museum p {
-  color: #aab9ce;
-  max-width: 650px;
-  margin: 25px auto;
-  line-height: 1.9;
-}
-
-footer {
-  padding: 35px 8%;
-  text-align: center;
-  color: #73849c;
-  border-top: 1px solid rgba(0,217,255,.15);
-  font-size: 13px;
-}
-
-@media(max-width:700px) {
-  header {
-    height: auto;
-    min-height: 75px;
-    padding: 20px 6%;
-    flex-wrap: wrap;
-    gap: 18px;
+  <!-- Three.js yerel kopyası: CDN'e bağımlılık yok, etkinlik ağında da çalışır -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./js/vendor/three/three.module.js",
+      "three/addons/": "./js/vendor/three/addons/"
+    }
   }
-
-  nav {
-    width: 100%;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-
-  nav a {
-    font-size: 11px;
-  }
-
-  .hero {
-    min-height: 560px;
-    padding: 90px 7%;
-  }
-
-  .hero::before {
-    width: 250px;
-    height: 250px;
-    right: -100px;
-  }
-
-  section {
-    padding: 75px 7%;
-  }
-
-  .robots {
-    grid-template-columns: 1fr;
-  }
-
-  .section-title h2 {
-    font-size: 30px;
-  }
-}
-</style>
+  </script>
+  <script src="js/vendor/gsap.min.js" defer></script>
+  <script type="module" src="js/main.js"></script>
 </head>
+<body class="is-loading">
 
-<body>
+  <!-- ============ YÜKLEME EKRANI ============ -->
+  <div id="loader" class="loader" role="status" aria-live="polite">
+    <div class="loader__inner">
+      <img class="loader__logo" src="assets/logo/akinrobotics-logo-white.png" alt="AKINROBOTICS">
+      <div class="loader__ring" aria-hidden="true"><span></span><span></span></div>
+      <div class="loader__bar"><div id="loaderFill" class="loader__fill"></div></div>
+      <p class="loader__text"><span id="loaderLabel">3D modeller yükleniyor</span> <b id="loaderPct">0%</b></p>
+      <ul id="loaderList" class="loader__list"></ul>
+    </div>
+  </div>
 
-<header>
-  <div class="logo">AKIN<span>ROBOTICS</span></div>
-
-  <nav>
-    <a href="#anasayfa">Ana Sayfa</a>
-    <a href="#robotlar">Robotlarımız</a>
-    <a href="#muzemiz">Robot Müzesi</a>
-  </nav>
-</header>
-
-<main>
-
-<section class="hero" id="anasayfa">
-  <div class="hero-content">
-    <div class="tag">AKINROBOTICS PRESENTS</div>
-
-    <h1>
-      Geleceğe<br>
-      <span>Hoş Geldiniz.</span>
-    </h1>
-
-    <p>
-      Robotik teknolojiler, yapay zekâ ve inovasyon
-      ile geleceğin dünyasını birlikte keşfediyoruz.
-      AkınRobotics'in teknoloji yolculuğuna hoş geldiniz.
-    </p>
-
-    <a href="#robotlar" class="button">
-      Robotlarımızı Keşfedin
+  <!-- ============ ÜST BAR ============ -->
+  <header class="topbar">
+    <a class="topbar__brand" href="#" data-action="home" aria-label="AKINROBOTICS ana sahne">
+      <img src="assets/logo/akinrobotics-logo-white.png" alt="AKINROBOTICS">
     </a>
-  </div>
-</section>
+    <nav class="topbar__nav" aria-label="Bölümler">
+      <a href="#showroom" data-action="home">Showroom</a>
+      <a href="#lansman">Lansman</a>
+      <a href="#etkinlik">Etkinlik</a>
+    </nav>
+  </header>
 
-<section id="robotlar">
+  <main>
+    <!-- ============ 3D SHOWROOM ============ -->
+    <section id="showroom" class="stage" aria-label="3D robot showroom">
+      <div class="stage__bg" aria-hidden="true">
+        <div class="stage__grid"></div>
+        <div class="stage__glow"></div>
+        <div class="stage__lines"><i></i><i></i><i></i></div>
+      </div>
+      <canvas id="scene" class="stage__canvas" aria-label="Robotların bulunduğu 3D sahne"></canvas>
+      <div id="labels" class="labels" aria-hidden="true"></div>
 
-  <div class="section-title">
-    <small>OUR TECHNOLOGY</small>
-    <h2>Robotlarımız</h2>
-  </div>
+      <!-- Karşılama -->
+      <div class="hero" id="hero">
+        <p class="hero__eyebrow" id="heroEyebrow"></p>
+        <h1 class="hero__title" id="heroTitle"></h1>
+        <p class="hero__subtitle" id="heroSubtitle"></p>
+      </div>
 
-  <div class="robots">
+      <!-- Robot seçimi (sahneye dokunmanın erişilebilir alternatifi) -->
+      <div class="picker" id="picker" role="toolbar" aria-label="Robot seçimi"></div>
+      <a class="scroll-hint" href="#lansman" aria-label="Aşağı kaydır"><span></span></a>
 
-    <div class="robot-card">
-      <div class="number">01 / AKINROBOTICS</div>
-      <h3>Akıncı-5</h3>
-      <p>
-        AkınRobotics'in robotik teknoloji
-        çalışmalarını keşfedin.
-      </p>
+      <!-- ============ İNCELEME MODU ARAYÜZÜ ============ -->
+      <div class="inspect" id="inspect" aria-hidden="true">
+        <div class="inspect__head">
+          <button class="btn-back" id="btnBack" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            <span>TÜM ROBOTLAR</span>
+          </button>
+          <div class="inspect__title">
+            <p class="inspect__category" id="inspCategory"></p>
+            <h2 class="inspect__name" id="inspName"></h2>
+          </div>
+          <div class="inspect__switch">
+            <button class="btn-icon" id="btnPrev" type="button" aria-label="Önceki robot"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button class="btn-icon" id="btnNext" type="button" aria-label="Sonraki robot"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+        </div>
+
+        <div class="holo-dock" id="dock" role="tablist" aria-label="Robot bilgileri"></div>
+
+        <div class="tools" id="tools">
+          <button class="btn-chip" id="btnSpin" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
+            <span>360° DÖNDÜR</span>
+          </button>
+          <span class="tools__hint" id="orbitHint">Sürükleyerek çevirin · yakınlaştırın</span>
+        </div>
+
+        <aside class="panel" id="panel" aria-hidden="true" aria-labelledby="panelTitle">
+          <div class="panel__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <header class="panel__head">
+            <div>
+              <p class="panel__kicker" id="panelKicker"></p>
+              <h3 class="panel__title" id="panelTitle"></h3>
+            </div>
+            <button class="btn-icon btn-close" id="btnClose" type="button" aria-label="Paneli kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </header>
+          <div class="panel__body" id="panelBody"></div>
+          <footer class="panel__foot" id="panelFoot"></footer>
+        </aside>
+      </div>
+
+      <div class="toast" id="toast" role="alert" aria-live="assertive"></div>
+    </section>
+
+    <!-- ============ LANSMAN HAKKINDA ============ -->
+    <section id="lansman" class="section">
+      <div class="section__inner">
+        <p class="section__kicker">AKINROBOTICS</p>
+        <h2 class="section__title" id="aboutTitle"></h2>
+        <div class="section__text" id="aboutText"></div>
+        <div class="robot-cards" id="robotCards"></div>
+      </div>
+    </section>
+
+    <!-- ============ ETKİNLİK ============ -->
+    <section id="etkinlik" class="section section--event">
+      <div class="section__inner event">
+        <div class="event__info">
+          <p class="section__kicker">24 ARALIK</p>
+          <h2 class="section__title" id="eventTitle"></h2>
+          <dl class="event__list" id="eventList"></dl>
+        </div>
+        <a class="event__qr" id="eventQr" target="_blank" rel="noopener">
+          <span class="event__qrframe"><img id="eventQrImg" alt="Etkinlik akışı QR kodu" width="220" height="220"></span>
+          <span class="event__qrcap" id="eventQrCap"></span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <img src="assets/logo/akinrobotics-logo-white.png" alt="AKINROBOTICS" loading="lazy">
+    <p>© <span id="year"></span> AKINROBOTICS · <a id="siteLink" target="_blank" rel="noopener">akinrobotics.com</a></p>
+  </footer>
+
+  <!-- Tarayıcı modülleri desteklemiyorsa veya dosya çift tıklanarak açıldıysa -->
+  <div class="fatal" id="fatal" hidden>
+    <div>
+      <h2>3D showroom başlatılamadı</h2>
+      <p id="fatalMsg"></p>
     </div>
-
-    <div class="robot-card">
-      <div class="number">02 / AKINROBOTICS</div>
-      <h3>MIDA</h3>
-      <p>
-        Yapay zekâ ve etkileşim dünyasına
-        yeni bir bakış.
-      </p>
-    </div>
-
   </div>
-</section>
-
-<section class="museum" id="muzemiz">
-
-  <div class="section-title">
-    <small>DISCOVER THE FUTURE</small>
-    <h2>İstanbul Robot Müzesi</h2>
-  </div>
-
-  <p>
-    Robotik teknolojinin gelişimini, yenilikçi
-    projeleri ve geleceğin dünyasını keşfetmeye
-    davetlisiniz.
-  </p>
-
-</section>
-
-</main>
-
-<footer>
-  © AkınRobotics | Tüm Hakları Saklıdır.
-</footer>
-
+  <noscript><div class="fatal"><div><h2>JavaScript gerekli</h2><p>3D showroom'u görüntülemek için tarayıcınızda JavaScript'i etkinleştirin.</p></div></div></noscript>
+  <script>
+    // file:// ile açılırsa modüller ve GLB'ler tarayıcı tarafından engellenir.
+    if (location.protocol === 'file:') {
+      var f = document.getElementById('fatal');
+      f.hidden = false;
+      document.getElementById('fatalMsg').textContent =
+        'Sayfa doğrudan dosya olarak açıldı. 3D modeller güvenlik nedeniyle bu şekilde yüklenemez. ' +
+        'Siteyi GitHub Pages adresinden veya yerel bir sunucudan (ör. "python -m http.server") açın.';
+    }
+  </script>
 </body>
 </html>
-
