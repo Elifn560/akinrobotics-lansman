@@ -30,11 +30,32 @@ export const SITE = {
   schedule: {
     title: 'Etkinlik Akışı',
     date: '24 Aralık',
-    venue: '',              // ör. 'Konya · AKINROBOTICS Fabrikası'  (boşsa gizlenir)
-    items: [],
-    // QR kodunuzun yönlendirdiği etkinlik akışı sayfası
-    externalUrl: 'https://chipper-bienenstitch-5a1792.netlify.app/',
-    qrImage: 'assets/images/etkinlik-qr.png',
+    venue: '',              // ör. 'Konya'  (boşsa gizlenir)
+    /* time   : Büyük gösterilen saat (ör. '13.00'). Saat yoksa '' bırakın.
+       end    : Bitiş saati (varsa) → '14.00 – 15.00' olarak gösterilir
+       when   : Saatin yanındaki/yerindeki kısa ifade (ör. 'sonrası')
+       icon   : door | flag | mic | glass | tour | star                   */
+    items: [
+      { time: '13.00', title: 'Kapı Açılışı', icon: 'door' },
+      { time: '14.00', title: 'Etkinlik Başlangıcı', icon: 'flag' },
+      { time: '14.00', end: '15.00', title: 'Giriş Konuşması', icon: 'mic' },
+      { time: '15.00', when: 'sonrası', title: 'Kokteyl', icon: 'glass' },
+      { time: '', when: 'Kokteyl sonrası', title: 'İRM Gezisi', icon: 'tour' },
+    ],
+    // Ayrı bir etkinlik akışı sayfası bağlantısı (gerekmiyorsa '' bırakın)
+    externalUrl: '',
+  },
+
+  /* ---------------------------------------------------------------
+     ETKİNLİK DEĞERLENDİRME ANKETİ
+     Mevcut Roboliza anketi yeni sekmede açılır; anketin kendisine
+     müdahale edilmez. Bağlantı değişirse yalnızca url'yi güncelleyin.
+     --------------------------------------------------------------- */
+  survey: {
+    url: 'https://survey.roboliza.com/survey/6b2928ca660dec71fe5462ec',
+    title: 'Etkinliği Değerlendirin',
+    text: 'Görüşleriniz bizim için çok değerli. Kısa anketimize katılarak lansman deneyiminizi değerlendirebilirsiniz.',
+    button: 'Ankete Katıl',
   },
 
   /* ---------------------------------------------------------------

@@ -21,6 +21,14 @@ const ICONS = {
 const ABOUT_ICONS = [ICONS.factory, ICONS.brain, ICONS.robots, ICONS.code];
 
 /* ---------------- Etkinlik akışı ---------------- */
+const SCHEDULE_ICONS = {
+  door: '<path d="M5 21V4a1 1 0 0 1 1-1h9l4 2v16"/><path d="M3 21h18M12 12h.01"/>',
+  flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>',
+  glass: '<path d="M8 3h8l-1 7a3 3 0 0 1-6 0z"/><path d="M12 13v6M8 21h8"/>',
+  tour: '<path d="M3 21V10l6 4V10l6 4V6h6v15z"/><path d="M7 17h2M12 17h2M17 17h2"/>',
+  star: '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
+};
 function renderSchedule() {
   const s = SITE.schedule;
   const meta = [s.date, s.venue].filter(Boolean).join(' · ');
@@ -29,48 +37,57 @@ function renderSchedule() {
   const box = $('schedule');
 
   if (s.items && s.items.length) {
-    const ol = el('ol', 'timeline');
-    s.items.forEach(it => {
-      const li = el('li');
-      const card = el('article', 'slot');
-      card.append(el('div', 'slot__time', it.time || ''));
-      const h = el('h3', 'slot__title', it.title || '');
-      const tagText = { sunum: 'Sunum', tanitim: 'Tanıtım', ara: 'Ara' }[it.type];
-      if (tagText) h.append(el('span', `slot__tag slot__tag--${it.type}`, tagText));
-      card.append(h);
-      if (it.speaker) card.append(el('p', 'slot__speaker', it.speaker));
-      if (it.description) card.append(el('p', 'slot__desc', it.description));
-      li.append(card); ol.append(li);
+    const ol = el('ol', 'agenda');
+    s.items.forEach((it, i) => {
+      const li = el('li', 'agenda__item reveal');
+      li.style.setProperty('--i', i);
+      // Saat sütunu
+      const when = el('div', 'agenda__when');
+      if (it.time) {
+        const t = el('span', 'agenda__time', it.time);
+        when.append(t);
+        if (it.end) when.append(el('span', 'agenda__range', `– ${it.end}`));
+        if (it.when) when.append(el('span', 'agenda__suffix', it.when));
+      } else {
+        when.append(el('span', 'agenda__time agenda__time--text', it.when || ''));
+      }
+      // Düğüm (ikon)
+      const node = el('span', 'agenda__node');
+      node.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${SCHEDULE_ICONS[it.icon] || SCHEDULE_ICONS.star}</svg>`;
+      // Kart
+      const card = el('div', 'agenda__card');
+      card.append(el('span', 'agenda__step', String(i + 1).padStart(2, '0')));
+      card.append(el('h3', 'agenda__title', it.title || ''));
+      if (it.speaker) card.append(el('p', 'agenda__sub', it.speaker));
+      if (it.description) card.append(el('p', 'agenda__desc', it.description));
+      li.append(when, node, card);
+      ol.append(li);
     });
     box.append(ol);
   }
 
-  // Program henüz girilmediyse ya da ayrıca dış bağlantı varsa
-  if (!s.items?.length || s.externalUrl) {
+  // Program henüz girilmediyse bilgilendirme kartı
+  if (!s.items?.length) {
     const card = el('div', 'schedule-empty');
-    const txt = el('div');
-    if (!s.items?.length) {
-      txt.append(el('h3', null, 'Program akışı yakında burada'));
-      txt.append(el('p', null, 'Etkinlik programının güncel hâlini aşağıdaki bağlantıdan veya QR kodu okutarak görüntüleyebilirsiniz.'));
-    } else {
-      txt.append(el('h3', null, 'Güncel program'));
-      txt.append(el('p', null, 'Programdaki son değişiklikleri etkinlik akışı sayfasından takip edebilirsiniz.'));
-    }
-    if (s.externalUrl) {
-      const a = el('a', 'btn btn--primary');
-      a.href = s.externalUrl; a.target = '_blank'; a.rel = 'noopener';
-      a.innerHTML = '<span>Etkinlik akışı sayfasını aç</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
-      txt.append(a);
-    }
-    card.append(txt);
-    if (s.qrImage) {
-      const q = el('div', 'schedule-empty__qr');
-      const img = el('img'); img.src = s.qrImage; img.alt = 'Etkinlik akışı QR kodu'; img.width = 150; img.height = 150; img.loading = 'lazy';
-      q.append(img, el('span', null, 'ETKİNLİK AKIŞI İÇİN OKUTUNUZ'));
-      card.append(q);
-    }
+    card.append(el('h3', null, 'Program akışı yakında burada'), el('p', null, 'Etkinlik programı yakında bu bölümde yayınlanacaktır.'));
     box.append(card);
   }
+  if (s.externalUrl) {
+    const a = el('a', 'link-arrow agenda__more');
+    a.href = s.externalUrl; a.target = '_blank'; a.rel = 'noopener';
+    a.innerHTML = '<span>Ayrıntılı etkinlik akışı</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
+    box.append(a);
+  }
+}
+
+/* ---------------- Değerlendirme anketi ---------------- */
+function renderSurvey() {
+  const v = SITE.survey;
+  const links = document.querySelectorAll('[data-survey]');
+  if (!v?.url) { links.forEach(a => a.remove()); $('anket')?.remove(); return; }
+  links.forEach(a => { a.href = v.url; a.target = '_blank'; a.rel = 'noopener'; });
+  $('surveyTitle').textContent = v.title;
+  $('surveyText').textContent = v.text;
 }
 
 /* ---------------- Hakkımızda ---------------- */
@@ -176,7 +193,19 @@ function initNav() {
       links.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + e.target.id));
     });
   }, { rootMargin: '-45% 0px -50% 0px' });
-  ['akis', 'hakkimizda', 'robotlar'].forEach(id => io.observe($(id)));
+  ['hakkimizda', 'akis', 'anket', 'robotlar'].forEach(id => $(id) && io.observe($(id)));
+}
+
+function prefetchNearRobots() {
+  const conn = navigator.connection || {};
+  if (conn.saveData || /(^|-)2g/.test(conn.effectiveType || '')) return;   // veri tasarrufunda indirme
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    const idle = window.requestIdleCallback || (fn => setTimeout(fn, 400));
+    idle(() => prefetchViewer());
+  }, { rootMargin: '400px 0px' });
+  io.observe($('robotlar'));
 }
 
 function initReveal() {
@@ -191,9 +220,11 @@ function initReveal() {
 }
 
 renderSchedule();
+renderSurvey();
 renderAbout();
 renderRobots();
 initNav();
 initReveal();
+prefetchNearRobots();
 $('year').textContent = new Date().getFullYear();
 routeFromHash();
