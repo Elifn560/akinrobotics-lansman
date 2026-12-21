@@ -1,286 +1,218 @@
 /* =====================================================================
-   robotInteraction.js – Seçim, holografik butonlar, bilgi paneli,
-   robotlar arası geçiş ve robot etiketleri
+   robotInteraction.js – Robot detay ekranı
+   Bu modül ve Three.js, yalnızca ziyaretçi bir robotu açtığında indirilir.
+   - Cihaza göre hafif (mobil) veya tam (masaüstü) GLB seçilir
+   - Bilgi sekmeleri: Genel Bakış, Teknik Özellikler, Yetenekleri, Kullanım Alanları
+   - Robotlar arası geçiş, tarayıcı "geri" tuşu, Esc ile kapatma
+   - Kapatıldığında 3D sahne ve tüm GPU kaynakları serbest bırakılır
    ===================================================================== */
-import { PANEL_TABS, EMPTY_SECTION_TEXT } from './robotData.js';
-import { isCompactLayout } from './scene.js';
+import { ROBOTS, PANEL_TABS, EMPTY_SECTION_TEXT } from './robotData.js';
+import { RobotViewer } from './scene.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const ICON_EXT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg>';
-const ICON_EMPTY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg>';
 
-export class RobotInteraction {
-  constructor(showroom, robots) {
-    this.sr = showroom;
-    this.robots = robots;
-    this.current = -1;
-    this.tab = null;
-    this.panelOpen = false;
-    this.busy = false;
+const dom = {
+  root: $('viewer'), stage: $('viewerStage'), status: $('viewerStatus'), statusText: $('viewerStatusText'),
+  progress: $('viewerProgress'), retry: $('viewerRetry'), name: $('viewerName'), cat: $('viewerCat'),
+  tabs: $('viewerTabs'), panel: $('viewerPanel'), official: $('viewerOfficial'),
+  back: $('viewerBack'), prev: $('viewerPrev'), next: $('viewerNext'), spin: $('viewerSpin'), reset: $('viewerReset'),
+};
 
-    this.body = document.body;
-    this.dom = {
-      hero: $('hero'), picker: $('picker'), labels: $('labels'), inspect: $('inspect'),
-      head: document.querySelector('.inspect__head'), name: $('inspName'), cat: $('inspCategory'),
-      dock: $('dock'), tools: $('tools'), spin: $('btnSpin'), panel: $('panel'),
-      pKicker: $('panelKicker'), pTitle: $('panelTitle'), pBody: $('panelBody'), pFoot: $('panelFoot'),
-      toast: $('toast'),
-    };
-    this._buildPicker();
-    this._buildLabels();
-    this._buildDock();
-    this._bind();
-  }
+let viewer = null;
+let current = -1;
+let tab = PANEL_TABS[0].key;
+let lastFocus = null;
+let pushedState = false;
 
-  /* ------------------------------------------------------------------ */
-  _buildPicker() {
-    this.pickerBtns = this.robots.map((r, i) => {
-      const b = el('button');
-      b.type = 'button';
-      b.style.setProperty('--dot', r.accent);
-      b.append(el('i'), el('span', null, r.name));
-      b.setAttribute('aria-label', `${r.name} robotunu incele`);
-      b.addEventListener('click', () => this.select(i));
-      this.dom.picker.append(b);
-      return b;
+/* Hafif model gerekir mi? Telefon/tablet, az bellek veya yavaş bağlantı */
+function preferLiteModel() {
+  const conn = navigator.connection || {};
+  const small = matchMedia('(max-width: 900px)').matches;
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const lowMem = navigator.deviceMemory && navigator.deviceMemory <= 4;
+  const slowNet = conn.saveData || /(^|-)2g|3g/.test(conn.effectiveType || '');
+  return small || coarse || lowMem || slowNet;
+}
+
+/* ---------------- Sekmeler ---------------- */
+function buildTabs() {
+  if (dom.tabs.childElementCount) return;
+  PANEL_TABS.forEach(t => {
+    const b = el('button', 'tab', t.label);
+    b.type = 'button'; b.id = 'tab-' + t.key;
+    b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'viewerPanel');
+    b.addEventListener('click', () => selectTab(t.key));
+    dom.tabs.append(b);
+  });
+  dom.tabs.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.stopPropagation();
+    const i = PANEL_TABS.findIndex(t => t.key === tab);
+    const j = (i + (e.key === 'ArrowRight' ? 1 : -1) + PANEL_TABS.length) % PANEL_TABS.length;
+    selectTab(PANEL_TABS[j].key); $('tab-' + PANEL_TABS[j].key).focus();
+  });
+}
+
+function selectTab(key) {
+  tab = key;
+  [...dom.tabs.children].forEach(b => {
+    const on = b.id === 'tab-' + key;
+    b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+  });
+  dom.panel.setAttribute('aria-labelledby', 'tab-' + key);
+  renderPanel();
+}
+
+function renderPanel() {
+  const r = ROBOTS[current]; if (!r) return;
+  const c = r.content || {};
+  const p = dom.panel; p.innerHTML = '';
+  const empty = () => p.append(el('p', 'empty-note', EMPTY_SECTION_TEXT));
+  if (tab === 'overview') {
+    const ps = c.overview?.paragraphs || [];
+    ps.length ? ps.forEach(t => p.append(el('p', null, t))) : empty();
+  } else if (tab === 'specs') {
+    const rows = (c.specs || []).filter(s => s && s.label);
+    if (!rows.length) return empty();
+    const tbl = el('table', 'spec-table'); const tb = el('tbody');
+    rows.forEach(s => { const tr = el('tr'); tr.append(el('th', null, s.label), el('td', null, s.value ?? '')); tb.append(tr); });
+    tbl.append(tb); p.append(tbl);
+  } else {
+    const items = (c[tab] || []).filter(Boolean);
+    if (!items.length) return empty();
+    const ul = el('ul', 'feature-list');
+    items.forEach(text => {
+      const li = el('li');
+      const m = text.match(/^([^:]{2,40}):\s*(.+)$/);    // "Başlık: açıklama" biçimini kalın başlıkla göster
+      if (m) { li.append(el('b', null, m[1] + ': '), document.createTextNode(m[2])); } else li.textContent = text;
+      ul.append(li);
     });
+    p.append(ul);
   }
+  p.classList.remove('swap'); void p.offsetWidth; p.classList.add('swap');
+}
 
-  _buildLabels() {
-    this.labelEls = this.robots.map((r, i) => {
-      const b = el('button', 'rlabel');
-      b.type = 'button'; b.tabIndex = -1;
-      b.style.setProperty('--accent', r.accent);
-      b.append(el('span', 'rlabel__cat', r.category), el('span', 'rlabel__name', r.name), el('span', 'rlabel__cta', 'İNCELE'));
-      b.addEventListener('click', () => this.select(i));
-      this.dom.labels.append(b);
-      return b;
+/* ---------------- Model yükleme ---------------- */
+function setStatus(state, text) {
+  dom.status.classList.toggle('is-done', state === 'done');
+  dom.status.classList.toggle('is-error', state === 'error');
+  dom.retry.hidden = state !== 'error';
+  if (text) dom.statusText.textContent = text;
+}
+
+async function loadCurrent() {
+  const r = ROBOTS[current];
+  const url = preferLiteModel() ? r.models.mobile : r.models.desktop;
+  setStatus('loading', `${r.name} 3D modeli yükleniyor`);
+  dom.progress.style.width = '0%';
+  dom.spin.setAttribute('aria-pressed', 'false');
+  try {
+    const ok = await viewer.load(url, {
+      frontAxis: r.frontAxis, heightM: r.heightM,
+      onProgress: (f, bytes) => {
+        if (Number.isFinite(f)) {
+          dom.progress.style.width = Math.round(f * 100) + '%';
+          dom.statusText.textContent = `${r.name} 3D modeli yükleniyor · %${Math.round(f * 100)}`;
+        } else {
+          dom.statusText.textContent = `${r.name} 3D modeli yükleniyor · ${(bytes / 1048576).toFixed(1)} MB`;
+        }
+      },
     });
+    if (ok) setStatus('done');
+  } catch (err) {
+    console.error('[AKINROBOTICS] Model yüklenemedi:', url, err);
+    const notFound = /404|not found/i.test(String(err?.message || err));
+    setStatus('error', notFound
+      ? `Model dosyası bulunamadı: ${url}`
+      : 'Model yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.');
   }
+}
 
-  _buildDock() {
-    this.tabBtns = PANEL_TABS.map((t, i) => {
-      const b = el('button', 'holo-btn');
-      b.type = 'button';
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', 'false');
-      b.setAttribute('aria-controls', 'panel');
-      b.dataset.tab = t.key;
-      b.append(el('span', 'holo-btn__bar'), el('span', 'holo-btn__idx', String(i + 1).padStart(2, '0')), el('span', null, t.label));
-      b.addEventListener('click', () => (this.panelOpen && this.tab === t.key ? this.closePanel() : this.openTab(t.key)));
-      this.dom.dock.append(b);
-      return b;
-    });
+/* ---------------- Açma / kapama ---------------- */
+function showRobot(i) {
+  current = i;
+  const r = ROBOTS[i];
+  dom.root.style.setProperty('--accent', r.accent);
+  dom.cat.textContent = r.category;
+  dom.name.textContent = r.name;
+  document.title = `${r.name} · AKINROBOTICS`;
+  if (r.officialUrl) { dom.official.hidden = false; dom.official.href = r.officialUrl; } else dom.official.hidden = true;
+  selectTab(tab);
+  loadCurrent();
+}
+
+export function openViewer(id, { fromHistory = false } = {}) {
+  const i = ROBOTS.findIndex(r => r.id === id);
+  if (i < 0) return;
+  const wasOpen = !dom.root.hidden;
+  if (!wasOpen) {
+    lastFocus = document.activeElement;
+    dom.root.hidden = false;
+    document.body.classList.add('viewer-open');
+    buildTabs();
+    tab = PANEL_TABS[0].key;
+    viewer = new RobotViewer(dom.stage, { lowPower: preferLiteModel() });
+    bindOnce();
+    dom.back.focus({ preventScroll: true });
   }
-
-  _bind() {
-    $('btnBack').addEventListener('click', () => this.back());
-    $('btnPrev').addEventListener('click', () => this.step(-1));
-    $('btnNext').addEventListener('click', () => this.step(1));
-    $('btnClose').addEventListener('click', () => this.closePanel());
-    this.dom.spin.addEventListener('click', () => {
-      const on = this.dom.spin.getAttribute('aria-pressed') !== 'true';
-      this.dom.spin.setAttribute('aria-pressed', String(on));
-      this.sr.setSpin(on);
-    });
-    document.querySelectorAll('[data-action="home"]').forEach(a => a.addEventListener('click', e => {
-      if (this.current >= 0) { e.preventDefault(); this.back(); }
-    }));
-    window.addEventListener('keydown', e => {
-      if (this.current < 0) return;
-      if (e.key === 'Escape') { this.panelOpen ? this.closePanel() : this.back(); }
-      else if (e.key === 'ArrowRight' && !e.target.closest('input,textarea')) this.step(1);
-      else if (e.key === 'ArrowLeft' && !e.target.closest('input,textarea')) this.step(-1);
-    });
-    window.addEventListener('hashchange', () => this._fromHash());
+  const hash = '#robot/' + id;
+  if (!fromHistory && location.hash !== hash) {
+    if (wasOpen) history.replaceState({ robot: id }, '', hash);
+    else { history.pushState({ robot: id }, '', hash); pushedState = true; }
   }
+  if (i !== current || !wasOpen) showRobot(i);
+}
 
-  /* ------------------------------------------------------------------ */
-  setRobotState(i, status, error) {
-    const b = this.pickerBtns[i], l = this.labelEls[i];
-    if (status === 'error') {
-      b.disabled = true; b.title = error;
-      l.classList.add('is-error');
-      l.querySelector('.rlabel__cta').textContent = 'MODEL YÜKLENEMEDİ';
-      l.onclick = () => this.toast(error);
-    }
+export function closeViewer({ fromHistory = false } = {}) {
+  if (dom.root.hidden) return;
+  viewer?.dispose(); viewer = null;          // GPU belleğini ve WebGL bağlamını serbest bırak
+  dom.root.hidden = true;
+  document.body.classList.remove('viewer-open');
+  document.title = 'AKINROBOTICS · 24 Aralık Lansman Etkinliği';
+  current = -1;
+  if (!fromHistory) {
+    if (pushedState) history.back();
+    else history.replaceState(null, '', location.pathname + location.search + '#robotlar');
   }
+  pushedState = false;
+  const target = lastFocus && document.contains(lastFocus) ? lastFocus : document.getElementById('robotlar');
+  target?.focus?.({ preventScroll: true });
+  if (!lastFocus) document.getElementById('robotlar')?.scrollIntoView();
+}
 
-  isAvailable(i) { return this.sr.robots[i]?.status === 'ok'; }
+function step(d) {
+  const n = ROBOTS.length;
+  const j = (current + d + n) % n;
+  openViewer(ROBOTS[j].id);
+}
 
-  /* Serbest ekran alanı: robot bu alanın ortasına oturtulur */
-  freeRect() {
-    const W = window.innerWidth, H = this.sr.height || window.innerHeight;
-    const compact = isCompactLayout();
-    if (this.current < 0) {
-      const heroB = this.dom.hero.getBoundingClientRect().bottom;
-      const pickT = this.dom.picker.getBoundingClientRect().top;
-      const top = heroB + (compact ? 54 : 70);
-      const bottom = Math.max(top + 160, pickT - 12);
-      return { x: 12, y: top, w: W - 24, h: bottom - top };
-    }
-    const headB = this.dom.head.offsetTop + this.dom.head.offsetHeight + (W <= 520 ? 6 : 0);
-    if (compact) {
-      const sheet = this._sheetH();
-      const dockH = this.dom.dock.offsetHeight;
-      const bottom = this.panelOpen ? H - sheet - 16 - dockH - 14 : H - dockH - 10 - 64;
-      const top = headB + 10;
-      return { x: 10, y: top, w: W - 20, h: Math.max(140, bottom - top) };
-    }
-    const dockR = this.dom.dock.offsetLeft + this.dom.dock.offsetWidth + 24;
-    const panelW = this._panelW();
-    const margin = Math.min(32, Math.max(16, W * 0.024));
-    const right = this.panelOpen ? W - margin - panelW - 24 : W - 40;
-    const top = headB + 24;
-    const bottom = H - 96;
-    return { x: dockR, y: top, w: Math.max(200, right - dockR), h: Math.max(200, bottom - top) };
-  }
-  _panelW() { return Math.min(460, Math.max(340, window.innerWidth * 0.34)); }
-  _sheetH() { return Math.round(Math.min(window.innerHeight * 0.46, 440)); }
-  updateLayoutVars() {
-    const r = document.documentElement.style;
-    r.setProperty('--panel-w', this._panelW() + 'px');
-    r.setProperty('--sheet-h', this._sheetH() + 'px');
-  }
+let bound = false;
+function bindOnce() {
+  if (bound) return; bound = true;
+  dom.back.addEventListener('click', () => closeViewer());
+  dom.prev.addEventListener('click', () => step(-1));
+  dom.next.addEventListener('click', () => step(1));
+  dom.retry.addEventListener('click', () => loadCurrent());
+  dom.reset.addEventListener('click', () => viewer?.reset());
+  dom.spin.addEventListener('click', () => {
+    const on = dom.spin.getAttribute('aria-pressed') !== 'true';
+    dom.spin.setAttribute('aria-pressed', String(on));
+    viewer?.setSpin(on);
+  });
+  document.addEventListener('keydown', e => {
+    if (dom.root.hidden) return;
+    if (e.key === 'Escape') closeViewer();
+    else if (e.key === 'ArrowRight' && !e.target.closest('.tabs')) step(1);
+    else if (e.key === 'ArrowLeft' && !e.target.closest('.tabs')) step(-1);
+    else if (e.key === 'Tab') trapFocus(e);
+  });
+}
 
-  /* ------------------------------------------------------------------ */
-  async select(i, { fromHash = false } = {}) {
-    if (this.sr.mode === 'intro' || i === this.current) return;
-    if (!this.isAvailable(i)) { this.toast(this.sr.robots[i]?.error || 'Bu robot henüz yüklenmedi.'); return; }
-    const switching = this.current >= 0;
-    this.current = i;
-    const r = this.robots[i];
-
-    if (!switching) {
-      if (window.scrollY > 4) window.scrollTo({ top: 0, behavior: 'smooth' });
-      this.body.classList.add('is-inspecting');
-      this.dom.inspect.setAttribute('aria-hidden', 'false');
-    }
-    document.documentElement.style.setProperty('--accent', r.accent);
-    this.dom.cat.textContent = r.category;
-    this.dom.name.textContent = r.name;
-    this.dom.spin.setAttribute('aria-pressed', 'false');
-    this.sr.setSpin(false);
-
-    // Robotlar arası geçişte panel açık kalır ve yeni robotun bilgisini gösterir
-    if (switching) { this.openTab(this.tab || PANEL_TABS[0].key, { reframe: false }); }
-    if (!fromHash) history.replaceState(null, '', '#' + r.id);
-
-    this.updateLayoutVars();
-    await this.sr.focus(i, this.freeRect());
-  }
-
-  step(d) {
-    if (this.current < 0) return;
-    const n = this.robots.length;
-    for (let k = 1; k <= n; k++) {
-      const j = (this.current + d * k + n * 4) % n;
-      if (this.isAvailable(j)) { if (j !== this.current) this.select(j); return; }
-    }
-  }
-
-  async back() {
-    if (this.current < 0) return;
-    this.current = -1;
-    this.closePanel({ reframe: false });
-    this.body.classList.remove('is-inspecting');
-    this.dom.inspect.setAttribute('aria-hidden', 'true');
-    this.dom.spin.setAttribute('aria-pressed', 'false');
-    history.replaceState(null, '', location.pathname + location.search);
-    await this.sr.overview(this.freeRect());
-  }
-
-  openTab(key, { reframe = true } = {}) {
-    if (this.current < 0) return;
-    const r = this.robots[this.current];
-    const tabDef = PANEL_TABS.find(t => t.key === key) || PANEL_TABS[0];
-    this.tab = tabDef.key;
-    this.tabBtns.forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === this.tab)));
-
-    this.dom.pKicker.textContent = r.name;
-    this.dom.pTitle.textContent = tabDef.label;
-    this._renderContent(r, tabDef.key);
-    this.dom.pBody.classList.remove('swap'); void this.dom.pBody.offsetWidth; this.dom.pBody.classList.add('swap');
-    this.dom.pBody.scrollTop = 0;
-
-    this.dom.pFoot.innerHTML = '';
-    if (r.officialUrl) {
-      const a = el('a'); a.href = r.officialUrl; a.target = '_blank'; a.rel = 'noopener';
-      a.innerHTML = `<span>RESMÎ ÜRÜN SAYFASI</span>${ICON_EXT}`;
-      this.dom.pFoot.append(a);
-    }
-
-    const wasOpen = this.panelOpen;
-    this.panelOpen = true;
-    this.body.classList.add('panel-open');
-    this.dom.panel.setAttribute('aria-hidden', 'false');
-    if (!wasOpen && reframe) { this.updateLayoutVars(); this.sr.reframe(this.freeRect()); }
-  }
-
-  closePanel({ reframe = true } = {}) {
-    if (!this.panelOpen) return;
-    this.panelOpen = false;
-    this.tab = null;
-    this.tabBtns.forEach(b => b.setAttribute('aria-selected', 'false'));
-    this.body.classList.remove('panel-open');
-    this.dom.panel.setAttribute('aria-hidden', 'true');
-    if (reframe && this.current >= 0) this.sr.reframe(this.freeRect());
-  }
-
-  _renderContent(r, key) {
-    const body = this.dom.pBody; body.innerHTML = '';
-    const c = r.content || {};
-    const empty = () => {
-      const d = el('div', 'empty-state'); d.innerHTML = ICON_EMPTY; d.append(el('p', null, EMPTY_SECTION_TEXT)); body.append(d);
-    };
-    if (key === 'overview') {
-      const ps = c.overview?.paragraphs || [];
-      if (!ps.length) return empty();
-      ps.forEach(p => body.append(el('p', null, p)));
-    } else if (key === 'specs') {
-      const rows = (c.specs || []).filter(s => s && s.label);
-      if (!rows.length) return empty();
-      const t = el('table', 'spec-table'); const tb = el('tbody');
-      rows.forEach(s => { const tr = el('tr'); tr.append(el('th', null, s.label), el('td', null, s.value ?? '')); tb.append(tr); });
-      t.append(tb); body.append(t);
-    } else {
-      const items = (c[key] || []).filter(Boolean);
-      if (!items.length) return empty();
-      const ul = el('ul', 'feature-list');
-      items.forEach(x => ul.append(el('li', null, x)));
-      body.append(ul);
-    }
-  }
-
-  /* ------------------------------------------------------------------ */
-  // Her karede: genel görünümde etiketleri robotların üstüne taşı
-  updateLabels() {
-    if (this.current >= 0 || this.sr.mode === 'intro') return;
-    this.labelEls.forEach((l, i) => {
-      const p = this.sr.labelPoint(i);
-      l.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -100%)`;
-      l.style.opacity = p.visible ? '' : '0';
-    });
-  }
-
-  onResize() {
-    this.updateLayoutVars();
-    if (this.sr.mode !== 'intro') this.sr.reframe(this.freeRect(), false);
-  }
-
-  _fromHash() {
-    const id = decodeURIComponent(location.hash.slice(1));
-    const i = this.robots.findIndex(r => r.id === id);
-    if (i >= 0) this.select(i, { fromHash: true });
-  }
-  applyInitialHash() { if (location.hash.length > 1) this._fromHash(); }
-
-  toast(msg) {
-    const t = this.dom.toast;
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(this._toastT);
-    this._toastT = setTimeout(() => t.classList.remove('show'), 6000);
-  }
+function trapFocus(e) {
+  const f = [...dom.root.querySelectorAll('button:not([hidden]), a[href]:not([hidden]), [tabindex="0"]')].filter(x => x.offsetParent !== null);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 }

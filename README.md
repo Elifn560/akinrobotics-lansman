@@ -1,82 +1,88 @@
-# AKINROBOTICS – Lansman Dijital Showroom
+# AKINROBOTICS – Lansman Dijital Platformu
 
-Statik bir web sitesidir. Three.js ile gerçek GLB robot modellerini gösterir.
-GitHub Pages üzerinde, sunucu tarafı gerektirmeden çalışır.
+Statik bir web sitesidir ve GitHub Pages üzerinde sunucu gerektirmeden çalışır.
+
+Ziyaretçinin akışı: **Karşılama → Etkinlik Akışı → Hakkımızda → Robotlarımız → 3D inceleme**
+
+## Performans ilkeleri
+
+- İlk açılışta yalnızca yaklaşık 200–250 KB indirilir: HTML, CSS, iki küçük JS, bir font, logo ve WebP görseller.
+- Three.js ve GLB modelleri ilk açılışta **indirilmez**. Ziyaretçi bir robotun "Detayları İncele"
+  butonuna bastığında yalnızca **o robotun** modeli yüklenir.
+- Telefonlarda ve yavaş bağlantılarda modelin hafif sürümü (`*-mobile.glb`) yüklenir.
+- 3D sahne yalnızca hareket varken çizilir. Detay ekranı kapatılınca tüm GPU kaynakları serbest bırakılır.
 
 ## Klasör yapısı
 
 ```
-akinrobotics-lansman/            ← repository'nin kök klasörü
-├── index.html                   ← mevcut index.html dosyasının YERİNE gelir
-├── .nojekyll                    ← GitHub Pages'in dosyaları olduğu gibi sunması için (silmeyin)
-├── README.md
-├── css/
-│   └── style.css
+akinrobotics-lansman/
+├── index.html                 ← Karşılama metinleri burada ("KARŞILAMA" yorumu)
+├── .nojekyll                  ← silmeyin
+├── css/style.css
 ├── js/
-│   ├── main.js                  ← başlatma, yükleme ekranı
-│   ├── scene.js                 ← 3D sahne, kamera, ışık, platformlar
-│   ├── robotInteraction.js      ← seçim, butonlar, bilgi paneli, geçişler
-│   ├── robotData.js             ← TÜM İÇERİK ve MODEL YOLLARI (yalnızca bunu düzenleyin)
-│   └── vendor/                  ← Three.js, Draco çözücü, GSAP (yerel kopyalar)
-└── assets/
-    ├── models/                  ← akinci-5.glb, mida.glb, my-ada.glb
-    ├── logo/                    ← logo dosyaları
-    ├── images/                  ← etkinlik QR kodu
-    └── fonts/                   ← Exo 2 ve Rajdhani (Türkçe karakter destekli)
+│   ├── main.js                ← sayfa başlatma (Three.js yüklemez)
+│   ├── robotData.js           ← TÜM İÇERİK: etkinlik akışı, hakkımızda, robot bilgileri
+│   ├── robotInteraction.js    ← robot detay ekranı (istek üzerine yüklenir)
+│   ├── scene.js               ← 3D görüntüleyici (istek üzerine yüklenir)
+│   └── vendor/three/          ← Three.js (sıkıştırılmış) + Draco çözücü
+├── assets/
+│   ├── models/                ← sitenin kullandığı GLB'ler
+│   │   └── original/          ← optimize edilmeden önceki orijinal dosyalar (sitede kullanılmaz)
+│   ├── images/                ← WebP robot görselleri, QR kod
+│   ├── logo/
+│   └── fonts/
+└── tools/optimize-models.mjs  ← modelleri yeniden optimize etmek için (sitede kullanılmaz)
 ```
+
+## Etkinlik akışını doldurma
+
+`js/robotData.js` → `SITE.schedule.items` dizisine ekleyin:
+
+```js
+items: [
+  { time: '19:00', title: 'Açılış', speaker: 'Ad Soyad', description: 'Kısa açıklama', type: 'sunum' },
+  { time: '19:30', title: 'Robot tanıtımları', type: 'tanitim' },
+  { time: '20:15', title: 'Ara', type: 'ara' },
+],
+```
+
+Dizi boşken sitede "Program akışı yakında burada" kartı, etkinlik akışı bağlantısı ve QR kod görünür.
+`venue` alanını doldurursanız yer bilgisi başlığın üstünde görünür.
+
+## Robot modelleri
+
+| Robot | Masaüstü | Telefon |
+|---|---|---|
+| AKINCI-5 | `akinci-5.glb` (2,1 MB) | `akinci-5-mobile.glb` (1,0 MB) |
+| MyAda | `my-ada.glb` (orijinal, 11,8 MB) | `my-ada-mobile.glb` (1,6 MB) |
+| MIDA | `mida.glb` (1,1 MB) | `mida-mobile.glb` (0,5 MB) |
+
+Optimize edilmiş dosyalarda modelin tasarımı, renkleri ve oranları korunur. Yalnızca gereksiz
+üçgen yoğunluğu azaltılmış ve Draco ile sıkıştırılmıştır. Orijinal dosyalar `assets/models/original/` klasöründedir.
 
 ## GitHub'a yükleme
 
-1. ZIP'i açın. İçindeki `akinrobotics-lansman` klasörünün **içindeki** her şeyi
-   repository'nizin köküne kopyalayın. Mevcut `index.html` dosyasının üzerine yazılır.
-2. `.nojekyll` gizli bir dosyadır. Yüklediğiniz dosyaların arasında olduğundan emin olun.
-3. GitHub web arayüzü bir seferde en fazla 100 dosya ve dosya başına 25 MB kabul eder.
-   Bu proje bu sınırların altındadır (en büyük model yaklaşık 13 MB).
-   Yine de klasörleri birkaç parti hâlinde yüklemek daha güvenlidir.
-4. Settings → Pages bölümünde kaynak olarak `main` dalı ve `/ (root)` klasörü seçili olmalıdır.
-5. Birkaç dakika sonra site `https://KULLANICI-ADINIZ.github.io/akinrobotics-lansman/` adresinde açılır.
-
-## İçerik nasıl doldurulur?
-
-Yalnızca `js/robotData.js` dosyasını düzenleyin:
-
-```js
-content: {
-  overview: { paragraphs: ['Birinci paragraf…', 'İkinci paragraf…'] },
-  specs: [
-    { label: 'Boy', value: '…' },
-    { label: 'Ağırlık', value: '…' },
-  ],
-  capabilities: ['Yetenek 1', 'Yetenek 2'],
-  useCases: ['Kullanım alanı 1', 'Kullanım alanı 2'],
-},
-```
-
-Boş bırakılan bölümlerde panel "Bu bölümün içeriği yakında eklenecektir." mesajını gösterir.
-
-## Yeni robot eklemek / model değiştirmek
-
-1. GLB dosyasını `assets/models/` klasörüne koyun. Dosya adında Türkçe karakter ve boşluk
-   kullanmayın (ör. `akinci-5.glb`). Türkçe karakterli dosya adları bazı tarayıcılarda ve
-   GitHub Pages adreslerinde sorun çıkarabilir.
-2. `robotData.js` içindeki `ROBOTS` dizisine yeni bir kayıt ekleyin ve `model` yolunu yazın.
-3. Robot sahnede yan veya ters duruyorsa yalnızca `frontAxis` değerini değiştirin
-   (`'+x'`, `'-x'`, `'+z'`, `'-z'`).
-4. Robot çok büyük ya da küçük görünüyorsa `displayHeight` değerini değiştirin.
-   Model eşit oranda ölçeklenir. Geometri ve renkler değişmez.
+1. ZIP'i açın. `akinrobotics-lansman` klasörünün **içindekileri** repository'nin köküne kopyalayın
+   ve aynı adlı dosyaların üzerine yazın.
+2. Önceki sürümden kalan ve artık kullanılmayan şu dosyaları repository'den silin:
+   - `js/vendor/gsap.min.js`
+   - `js/vendor/three/three.module.js`
+   - `js/vendor/three/draco/draco_decoder.js`
+   - `assets/fonts/` içindeki `rajdhani-*` dosyaları ile `exo-2-*-600-*` ve `exo-2-*-800-*` dosyaları
+   - `assets/logo/akinrobotics-logo-white.png`
+3. GitHub web arayüzü tek seferde 100 dosya ve dosya başına 25 MB sınırı koyar. Bu proje bu sınırların altındadır.
+4. Settings → Pages: kaynak `main` dalı, klasör `/ (root)`.
 
 ## Yerelde test
 
-Sayfayı çift tıklayarak (`file://`) açmayın. Tarayıcılar bu durumda 3D modelleri güvenlik
-nedeniyle engeller. Bunun yerine klasörde şu komutu çalıştırıp `http://localhost:8000` adresini açın:
+Dosyayı çift tıklayarak açmayın. Klasörde `python -m http.server 8000` çalıştırıp `http://localhost:8000` adresini açın.
 
-```
-python -m http.server 8000
-```
+## Doğrudan bağlantılar
 
-## Notlar
+- `…/#akis`, `…/#hakkimizda`, `…/#robotlar`
+- `…/#robot/akinci-5`, `…/#robot/my-ada`, `…/#robot/mida` → ilgili robotun 3D detayını doğrudan açar.
+  Telefonun "geri" tuşu detay ekranını kapatır.
 
-- Kütüphaneler CDN yerine yerel kopyadır. Etkinlik alanındaki ağ kısıtlı olsa bile site çalışır.
-- Adres çubuğuna `#akinci-5`, `#mida` veya `#my-ada` eklenirse sayfa doğrudan o robotla açılır.
-- Klavye: `Esc` paneli kapatır veya ana sahneye döner. `←` ve `→` robotlar arasında geçiş yapar.
-- Lisanslar: Three.js (MIT), GSAP (GreenSock standart lisansı), Exo 2 ve Rajdhani (SIL Open Font License).
+## Lisanslar
+
+Three.js (MIT), Exo 2 (SIL Open Font License).

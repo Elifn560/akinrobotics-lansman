@@ -1,173 +1,199 @@
 /* =====================================================================
-   main.js – Başlatma: içerik doldurma, yükleme ekranı, sahne + etkileşim
+   main.js – Sayfa başlatma (hafif)
+   Bu dosya Three.js YÜKLEMEZ. 3D görüntüleyici yalnızca ziyaretçi bir
+   robotun "Detayları İncele" butonuna bastığında indirilir.
    ===================================================================== */
 import { SITE, ROBOTS } from './robotData.js';
-import { Showroom } from './scene.js';
-import { RobotInteraction } from './robotInteraction.js';
 
 const $ = id => document.getElementById(id);
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+};
+const ICONS = {
+  factory: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l6 4V10l6 4V6h6v15z"/><path d="M7 17h2M12 17h2M17 17h2"/></svg>',
+  brain: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4a3 3 0 0 0-3 3v.2A3 3 0 0 0 4 10a3 3 0 0 0 1 2.2A3 3 0 0 0 6 17a3 3 0 0 0 3 3V4z"/><path d="M15 4a3 3 0 0 1 3 3v.2A3 3 0 0 1 20 10a3 3 0 0 1-1 2.2A3 3 0 0 1 18 17a3 3 0 0 1-3 3V4z"/></svg>',
+  robots: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 21h6"/></svg>',
+  code: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/></svg>',
+};
+const ABOUT_ICONS = [ICONS.factory, ICONS.brain, ICONS.robots, ICONS.code];
 
-function fatal(msg) {
-  document.body.classList.remove('is-loading');
-  $('fatal').hidden = false;
-  $('fatalMsg').textContent = msg;
-}
+/* ---------------- Etkinlik akışı ---------------- */
+function renderSchedule() {
+  const s = SITE.schedule;
+  const meta = [s.date, s.venue].filter(Boolean).join(' · ');
+  $('scheduleMeta').textContent = meta.toLocaleUpperCase('tr-TR');
+  $('akisTitle').textContent = s.title;
+  const box = $('schedule');
 
-function webglAvailable() {
-  try {
-    const c = document.createElement('canvas');
-    return !!(window.WebGL2RenderingContext && c.getContext('webgl2'));
-  } catch { return false; }
-}
-
-function waitForGsap(timeout = 8000) {
-  return new Promise((res, rej) => {
-    const t0 = performance.now();
-    (function check() {
-      if (window.gsap) return res(window.gsap);
-      if (performance.now() - t0 > timeout) return rej(new Error('gsap'));
-      setTimeout(check, 30);
-    })();
-  });
-}
-
-/* ---------- Statik içerikleri robotData.js'ten doldur ---------- */
-function fillContent() {
-  $('heroEyebrow').textContent = SITE.hero.eyebrow;
-  $('heroTitle').textContent = SITE.hero.title;
-  $('heroSubtitle').textContent = SITE.hero.subtitle;
-
-  $('aboutTitle').textContent = SITE.about.title;
-  SITE.about.paragraphs.forEach(p => $('aboutText').append(el('p', null, p)));
-
-  $('eventTitle').textContent = SITE.event.title;
-  SITE.event.items.filter(i => i.value).forEach(i => $('eventList').append(el('dt', null, i.label), el('dd', null, i.value)));
-  const qr = SITE.event.qr;
-  if (qr?.image) {
-    $('eventQrImg').src = qr.image;
-    $('eventQrCap').textContent = qr.caption || '';
-    if (qr.url) $('eventQr').href = qr.url; else $('eventQr').removeAttribute('href');
-  } else {
-    $('eventQr').remove();
+  if (s.items && s.items.length) {
+    const ol = el('ol', 'timeline');
+    s.items.forEach(it => {
+      const li = el('li');
+      const card = el('article', 'slot');
+      card.append(el('div', 'slot__time', it.time || ''));
+      const h = el('h3', 'slot__title', it.title || '');
+      const tagText = { sunum: 'Sunum', tanitim: 'Tanıtım', ara: 'Ara' }[it.type];
+      if (tagText) h.append(el('span', `slot__tag slot__tag--${it.type}`, tagText));
+      card.append(h);
+      if (it.speaker) card.append(el('p', 'slot__speaker', it.speaker));
+      if (it.description) card.append(el('p', 'slot__desc', it.description));
+      li.append(card); ol.append(li);
+    });
+    box.append(ol);
   }
 
-  $('year').textContent = new Date().getFullYear();
+  // Program henüz girilmediyse ya da ayrıca dış bağlantı varsa
+  if (!s.items?.length || s.externalUrl) {
+    const card = el('div', 'schedule-empty');
+    const txt = el('div');
+    if (!s.items?.length) {
+      txt.append(el('h3', null, 'Program akışı yakında burada'));
+      txt.append(el('p', null, 'Etkinlik programının güncel hâlini aşağıdaki bağlantıdan veya QR kodu okutarak görüntüleyebilirsiniz.'));
+    } else {
+      txt.append(el('h3', null, 'Güncel program'));
+      txt.append(el('p', null, 'Programdaki son değişiklikleri etkinlik akışı sayfasından takip edebilirsiniz.'));
+    }
+    if (s.externalUrl) {
+      const a = el('a', 'btn btn--primary');
+      a.href = s.externalUrl; a.target = '_blank'; a.rel = 'noopener';
+      a.innerHTML = '<span>Etkinlik akışı sayfasını aç</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
+      txt.append(a);
+    }
+    card.append(txt);
+    if (s.qrImage) {
+      const q = el('div', 'schedule-empty__qr');
+      const img = el('img'); img.src = s.qrImage; img.alt = 'Etkinlik akışı QR kodu'; img.width = 150; img.height = 150; img.loading = 'lazy';
+      q.append(img, el('span', null, 'ETKİNLİK AKIŞI İÇİN OKUTUNUZ'));
+      card.append(q);
+    }
+    box.append(card);
+  }
+}
+
+/* ---------------- Hakkımızda ---------------- */
+function renderAbout() {
+  const a = SITE.about;
+  $('aboutTitle').textContent = a.title;
+  $('aboutLead').textContent = a.lead;
+  a.paragraphs.forEach(p => $('aboutBody').append(el('p', null, p)));
+  a.highlights.forEach((h, i) => {
+    const li = el('li');
+    const ico = el('span', 'ico'); ico.innerHTML = ABOUT_ICONS[i % ABOUT_ICONS.length];
+    li.append(ico, el('h3', null, h.title), el('p', null, h.text));
+    $('aboutGrid').append(li);
+  });
   $('siteLink').href = SITE.website;
+}
 
-  const list = $('loaderList');
+/* ---------------- Robot kartları ---------------- */
+function renderRobots() {
+  const grid = $('robotGrid');
   ROBOTS.forEach(r => {
-    const li = el('li'); li.append(el('span', null, r.name), el('span', null, '…'));
-    list.append(li);
-  });
+    const card = el('article', 'robot-card reveal');
+    card.style.setProperty('--card-accent', r.accent);
+    const media = el('div', 'robot-card__media');
+    const img = el('img');
+    img.src = r.imageSmall || r.image;
+    img.srcset = `${r.imageSmall} 400w, ${r.image} 800w`;
+    img.sizes = '(min-width: 960px) 360px, (min-width: 640px) 45vw, 92vw';
+    img.width = 800; img.height = 1000; img.loading = 'lazy'; img.decoding = 'async';
+    img.alt = `${r.name} robotu`;
+    media.append(img, el('span', 'robot-card__badge', r.category.toLocaleUpperCase('tr-TR')));
 
-  document.querySelectorAll('.section__inner').forEach(s => s.classList.add('reveal'));
+    const body = el('div', 'robot-card__body');
+    body.append(el('h3', 'robot-card__name', r.name), el('p', 'robot-card__summary', r.summary));
+    const ul = el('ul', 'robot-card__list');
+    (r.highlights || []).forEach(h => ul.append(el('li', null, h)));
+    body.append(ul);
+    const btn = el('button', 'btn btn--primary');
+    btn.type = 'button';
+    btn.innerHTML = '<span>Detayları İncele</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    btn.setAttribute('aria-label', `${r.name} detaylarını 3D incele`);
+    btn.addEventListener('click', () => openRobot(r.id));
+    // Butona dokunulmak/üzerine gelinmek üzereyken görüntüleyici kodunu önceden indir
+    btn.addEventListener('pointerenter', prefetchViewer, { once: true, passive: true });
+    btn.addEventListener('touchstart', prefetchViewer, { once: true, passive: true });
+    btn.addEventListener('focus', prefetchViewer, { once: true });
+    body.append(btn);
+    card.append(media, body);
+    grid.append(card);
+  });
 }
 
-function buildRobotCards(ui) {
-  const wrap = $('robotCards');
-  ROBOTS.forEach((r, i) => {
-    const b = el('button', 'robot-card');
-    b.type = 'button';
-    b.style.setProperty('--card-accent', r.accent);
-    b.append(el('div', 'robot-card__cat', r.category), el('div', 'robot-card__name', r.name));
-    const go = el('span', 'robot-card__go');
-    go.innerHTML = '<span>3D İNCELE</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-    b.append(go);
-    b.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      setTimeout(() => ui.select(i), 450);
+/* ---------------- 3D görüntüleyici (istek üzerine) ---------------- */
+let viewerModule = null;
+function prefetchViewer() {
+  if (!viewerModule) viewerModule = import('./robotInteraction.js');
+  return viewerModule;
+}
+async function openRobot(id, { fromHistory = false } = {}) {
+  try {
+    const mod = await prefetchViewer();
+    mod.openViewer(id, { fromHistory });
+  } catch (err) {
+    console.error(err);
+    viewerModule = null;
+    alert('3D görüntüleyici yüklenemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.');
+  }
+}
+
+// Doğrudan bağlantı: ...#robot/akinci-5
+function routeFromHash({ fromHistory = false } = {}) {
+  const m = location.hash.match(/^#robot\/([\w-]+)/);
+  if (m && ROBOTS.some(r => r.id === m[1])) openRobot(m[1], { fromHistory });
+  else if (viewerModule) viewerModule.then(mod => mod.closeViewer({ fromHistory: true }));
+}
+window.addEventListener('popstate', () => routeFromHash({ fromHistory: true }));
+
+/* ---------------- Menü ---------------- */
+function initNav() {
+  const btn = $('menuBtn'), nav = $('mainNav'), header = $('siteHeader');
+  const close = () => { nav.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-label', 'Menüyü aç'); };
+  btn.addEventListener('click', () => {
+    const open = !nav.classList.contains('is-open');
+    nav.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'Menüyü kapat' : 'Menüyü aç');
+  });
+  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', close));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+  // Kaydırınca başlık çizgisi (pasif, rAF ile)
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => { header.classList.toggle('is-scrolled', window.scrollY > 8); ticking = false; });
+  }, { passive: true });
+
+  // Aktif bölüm vurgusu
+  const links = [...nav.querySelectorAll('a')];
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + e.target.id));
     });
-    wrap.append(b);
-  });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  ['akis', 'hakkimizda', 'robotlar'].forEach(id => io.observe($(id)));
 }
 
-function revealOnScroll() {
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.15 });
+function initReveal() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('.reveal').forEach(n => n.classList.add('in'));
+    return;
+  }
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: 0.12 });
   document.querySelectorAll('.reveal').forEach(n => io.observe(n));
 }
 
-/* ---------- Başlat ---------- */
-async function boot() {
-  if (location.protocol === 'file:') return;          // index.html'deki uyarı gösterilir
-  fillContent();
-
-  if (!webglAvailable()) {
-    fatal('Tarayıcınız veya cihazınız WebGL 2 desteklemiyor. Lütfen güncel bir Chrome, Safari, Edge veya Firefox sürümü kullanın.');
-    return;
-  }
-  try { await waitForGsap(); } catch {
-    fatal('Animasyon kütüphanesi (js/vendor/gsap.min.js) yüklenemedi. Dosyanın depoda bulunduğunu kontrol edin.');
-    return;
-  }
-
-  const progress = ROBOTS.map(() => ({ loaded: 0, total: 0, done: false }));
-  const updateLoader = () => {
-    let sum = 0;
-    progress.forEach(p => {
-      if (p.done) sum += 1;
-      else if (p.total) sum += Math.min(0.98, p.loaded / p.total);
-      else sum += Math.min(0.9, p.loaded / (p.loaded + 6e6));
-    });
-    const pct = Math.round((sum / progress.length) * 100);
-    $('loaderFill').style.width = pct + '%';
-    $('loaderPct').textContent = pct + '%';
-  };
-  const setItem = (i, text, cls) => {
-    const li = $('loaderList').children[i];
-    li.lastChild.textContent = text; if (cls) li.className = cls;
-  };
-
-  let ui;
-  const showroom = new Showroom($('scene'), ROBOTS, {
-    onProgress: (i, loaded, total) => {
-      progress[i].loaded = loaded; progress[i].total = total;
-      if (total) setItem(i, Math.round((loaded / total) * 100) + '%');
-      updateLoader();
-    },
-    onRobotLoaded: i => { progress[i].done = true; setItem(i, 'HAZIR', 'ok'); updateLoader(); },
-    onRobotError: (i, msg) => {
-      progress[i].done = true; setItem(i, 'HATA', 'err'); updateLoader();
-      console.error('[AKINROBOTICS]', msg);
-    },
-    onPick: i => ui?.select(i),
-    onFrame: () => ui?.updateLabels(),
-    onResize: () => ui?.onResize(),
-  });
-  ui = new RobotInteraction(showroom, ROBOTS);
-  ui.updateLayoutVars();
-  buildRobotCards(ui);
-  revealOnScroll();
-
-  const statuses = await showroom.load();
-  statuses.forEach((s, i) => ui.setRobotState(i, s, showroom.robots[i].error));
-  const failed = showroom.robots.filter(r => r.status === 'error');
-
-  $('loaderLabel').textContent = failed.length ? 'Bazı modeller yüklenemedi' : 'Hazır';
-  await new Promise(r => setTimeout(r, 350));
-  document.body.classList.add('is-intro');
-  document.body.classList.remove('is-loading');
-
-  if (failed.length) {
-    ui.toast(failed.map(r => r.error).join(' · '));
-  }
-
-  await new Promise(r => requestAnimationFrame(r));
-  await showroom.intro(ui.freeRect());
-  document.body.classList.remove('is-intro');
-  ui.applyInitialHash();
-
-  // Sahne ekran dışındayken render'ı durdur (pil ve performans)
-  const stage = $('showroom');
-  const io = new IntersectionObserver(([e]) => showroom.setActive(e.isIntersecting || ui.current >= 0), { threshold: 0.01 });
-  io.observe(stage);
-  document.addEventListener('visibilitychange', () => showroom.setActive(!document.hidden));
-
-  window.addEventListener('pagehide', e => { if (!e.persisted) showroom.dispose(); });
-  window.__showroom = { showroom, ui };   // hata ayıklama için
-}
-
-boot().catch(err => {
-  console.error(err);
-  fatal('Beklenmeyen bir hata oluştu. Sayfayı yenileyin. Ayrıntı: ' + (err?.message || err));
-});
+renderSchedule();
+renderAbout();
+renderRobots();
+initNav();
+initReveal();
+$('year').textContent = new Date().getFullYear();
+routeFromHash();

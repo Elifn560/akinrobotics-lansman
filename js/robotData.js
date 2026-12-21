@@ -1,50 +1,58 @@
 /* =====================================================================
-   AKINROBOTICS – Lansman Showroom
-   MERKEZİ İÇERİK VE MODEL AYARLARI
+   AKINROBOTICS – Lansman Dijital Platformu
+   MERKEZİ İÇERİK DOSYASI
 
-   Bu dosya, sitedeki bütün robotların ve etkinlik bilgilerinin tek
-   kaynağıdır. Model yolu, robot adı veya panel içeriği değiştirmek için
-   yalnızca bu dosyayı düzenlemeniz yeterlidir.
+   Sitedeki bütün metinler, etkinlik akışı ve robot bilgileri buradadır.
+   Bir şeyi değiştirmek için yalnızca bu dosyayı düzenlemeniz yeterlidir.
 
-   Yollar her zaman GÖRECELİ yazılmalıdır (başında "/" olmadan).
-   Böylece site GitHub Pages alt dizininde de
-   (kullanici.github.io/akinrobotics-lansman/) sorunsuz çalışır.
+   Yollar her zaman GÖRECELİ yazılmalıdır (başında "/" olmadan); böylece
+   site GitHub Pages alt dizininde de çalışır.
+
+   Robot bilgilerinin kaynağı: akinrobotics.com resmî ürün sayfaları
+   (Aralık 2026). Bilgiler değişirse aşağıdaki alanları güncelleyin.
    ===================================================================== */
 
 export const SITE = {
   brand: 'AKINROBOTICS',
-  slogan: 'insana değer…',
-  logo: 'assets/logo/akinrobotics-logo-white.png',
 
-  hero: {
-    eyebrow: '24 ARALIK 2026 · LANSMAN ETKİNLİĞİ',
-    title: 'HOŞ GELDİNİZ',
-    subtitle: 'Geleceğin robotik teknolojilerini keşfedin. İncelemek istediğiniz robota dokunun.',
+  // Not: Karşılama alanındaki metinler, sayfanın anında açılması için
+  // doğrudan index.html içindedir ("KARŞILAMA" yorumunun altında).
+
+  /* ---------------------------------------------------------------
+     ETKİNLİK AKIŞI
+     Programı aşağıdaki diziye ekleyin. Dizi boş olduğu sürece sitede
+     "Program yakında" bilgisi ve etkinlik akışı bağlantısı görünür.
+
+     Örnek kayıt:
+       { time: '19:00', title: 'Açılış Konuşması', speaker: 'Ad Soyad', description: 'Kısa açıklama', type: 'sunum' },
+     type: 'sunum' | 'tanitim' | 'ara' | 'diger'  (yalnızca küçük etiket rengini belirler)
+     --------------------------------------------------------------- */
+  schedule: {
+    title: 'Etkinlik Akışı',
+    date: '24 Aralık',
+    venue: '',              // ör. 'Konya · AKINROBOTICS Fabrikası'  (boşsa gizlenir)
+    items: [],
+    // QR kodunuzun yönlendirdiği etkinlik akışı sayfası
+    externalUrl: 'https://chipper-bienenstitch-5a1792.netlify.app/',
+    qrImage: 'assets/images/etkinlik-qr.png',
   },
 
+  /* ---------------------------------------------------------------
+     HAKKIMIZDA
+     --------------------------------------------------------------- */
   about: {
-    title: 'Lansman Hakkında',
-    // Paragrafları dilediğiniz gibi değiştirin, ekleyin veya silin.
+    title: 'AKINROBOTICS',
+    lead: 'Robotik teknolojilerle insan hayatını kolaylaştırmak ve daha iyi bir dünya için çalışmak.',
     paragraphs: [
-      'AKINROBOTICS, yeni nesil robotlarını 24 Aralık lansman etkinliğinde ziyaretçileriyle buluşturuyor.',
-      'Bu dijital showroom üzerinden robotları gerçek 3D modelleriyle 360 derece inceleyebilir, her robotun genel bakış, teknik özellikler, yetenekler ve kullanım alanları bölümlerine ulaşabilirsiniz.',
+      'Konya merkezli AKINROBOTICS, AKINSOFT\'un öz sermayesiyle kurulan insansı robot fabrikasıdır. Sosyal, hizmet, endüstriyel ve dört ayaklı robotlarını tasarımdan üretime kendi bünyesinde geliştirir.',
+      'Motorlar, redüktörler, devre ve güç kartları ile yapay zekâ eğitimleri şirket içinde üretilir. Bu yerli altyapı, robotların farklı sektörlerin ihtiyaçlarına göre uyarlanabilmesini sağlar.',
     ],
-  },
-
-  event: {
-    title: 'Etkinlik Bilgileri',
-    // Boş bırakılan ("") alanlar sitede otomatik olarak gizlenir.
-    items: [
-      { label: 'Tarih', value: '24 Aralık 2026' },
-      { label: 'Etkinlik', value: 'AKINROBOTICS Lansman Etkinliği' },
-      { label: 'Saat', value: '' },
-      { label: 'Yer', value: '' },
+    highlights: [
+      { title: 'Yerli üretim', text: 'Motor, redüktör, devre ve güç kartları kendi bünyemizde üretilir.' },
+      { title: 'Yapay zekâ', text: 'Doğal konuşma, yüz tanıma ve 15\'ten fazla dilde etkileşim.' },
+      { title: 'Robot aileleri', text: 'Sosyal, hizmet, endüstriyel ve dört ayaklı robotlar.' },
+      { title: 'Yazılım ekosistemi', text: 'Robot yönetimi, içerik tasarımı ve mobil kontrol yazılımları.' },
     ],
-    qr: {
-      image: 'assets/images/etkinlik-qr.png',
-      caption: 'ETKİNLİK AKIŞI İÇİN OKUTUNUZ',
-      url: 'https://chipper-bienenstitch-5a1792.netlify.app/',
-    },
   },
 
   website: 'https://www.akinrobotics.com',
@@ -52,87 +60,182 @@ export const SITE = {
 
 /* ---------------------------------------------------------------------
    ROBOTLAR
-   Sahneye eklenme sırası bu dizideki sıradır. İlk robot ortada durur,
-   diğerleri sağa ve sola yerleşir.
-
-   Alanlar:
-   id            : Benzersiz kısa ad (adres çubuğunda #akinci-5 gibi kullanılır)
-   name          : Ekranda görünen ad
-   category      : Kısa kategori etiketi
-   model         : GLB dosyasının göreceli yolu
-   frontAxis     : Modelin ön yüzünün baktığı eksen ('+x', '-x', '+z', '-z').
-                   Robot sahnede ters duruyorsa yalnızca bunu değiştirin.
-   displayHeight : Sahnedeki görünen yükseklik (metre benzeri birim).
-                   Model oranları korunur; yalnızca bütün model eşit
-                   ölçeklenir.
-   accent        : Seçim ışığının rengi
-   officialUrl   : Resmî ürün sayfası (boş bırakılırsa bağlantı gizlenir)
-
-   content       : Bilgi paneli içerikleri. Henüz içerik girilmeyen
-                   bölümlerde panel "İçerik yakında eklenecek" gösterir.
-     overview     : { paragraphs: ['...', '...'] }
-     specs        : [ { label: 'Boy', value: '...' }, ... ]
-     capabilities : [ 'Madde 1', 'Madde 2', ... ]
-     useCases     : [ 'Madde 1', 'Madde 2', ... ]
+   id            : Adres çubuğunda kullanılır (#robot/akinci-5)
+   models        : desktop → masaüstü / güçlü cihazlar
+                   mobile  → telefonlar ve yavaş bağlantılar (daha hafif)
+   frontAxis     : Modelin ön yüzünün baktığı eksen ('+x','-x','+z','-z')
+   heightM       : Gerçek boy (metre) – sahne ölçeği ve kamera kadrajı için
+   image         : Kart görseli (WebP)
    --------------------------------------------------------------------- */
-
 export const ROBOTS = [
   {
     id: 'akinci-5',
     name: 'AKINCI-5',
     category: 'İnsansı Robot',
-    model: 'assets/models/akinci-5.glb',
+    accent: '#0a5bd7',
+    models: { desktop: 'assets/models/akinci-5.glb', mobile: 'assets/models/akinci-5-mobile.glb' },
     frontAxis: '+x',
-    displayHeight: 1.85,
-    accent: '#2fd0ff',
+    heightM: 1.29,
+    image: 'assets/images/robot-akinci-5.webp',
+    imageSmall: 'assets/images/robot-akinci-5-400.webp',
     officialUrl: 'https://www.akinrobotics.com/insansi-robot-akinci',
+    summary: 'Yapay zekâyı insansı hareket kabiliyetiyle birleştiren, yerli olarak geliştirilmiş insansı robot. Yürür, konuşur ve çalışma ortamlarında insanlarla etkileşim kurar.',
+    highlights: ['15+ dilde doğal konuşma', 'Gerçek zamanlı denge kontrolü', 'VR ile uzaktan kontrol', 'Derinlik kamerasıyla algılama'],
     content: {
-      overview: { paragraphs: [] },
-      specs: [],
-      capabilities: [],
-      useCases: [],
-    },
-  },
-  {
-    id: 'mida',
-    name: 'MİDA',
-    category: 'Kişisel Asistan',
-    model: 'assets/models/mida.glb',
-    frontAxis: '+x',
-    displayHeight: 1.15,
-    accent: '#a06bff',
-    officialUrl: 'https://www.akinrobotics.com/kisisel-asistan-mida',
-    content: {
-      overview: { paragraphs: [] },
-      specs: [],
-      capabilities: [],
-      useCases: [],
+      overview: {
+        paragraphs: [
+          'AKINCI-5, yapay zekâ ile insansı hareket kabiliyetini bir araya getiren, yerli olarak geliştirilmiş bir insansı robottur.',
+          'Yürüyebilir, konuşabilir ve iş ya da sosyal ortamlarda insanlarla etkileşim kurabilir. Belirli sektörlerin, şirketlerin veya kişilerin ihtiyaçlarına göre uyarlanabilir.',
+        ],
+      },
+      specs: [
+        { label: 'Ağırlık', value: '42 kg' },
+        { label: 'Boyutlar', value: '52,5 × 27,5 × 129 cm' },
+        { label: 'Batarya', value: 'Lityum-iyon' },
+        { label: 'Çalışma süresi', value: '1,5 saat (kullanıma göre değişir)' },
+        { label: 'Şarj süresi', value: '30 dakika' },
+        { label: 'Maksimum hız', value: '2,5 m/s' },
+        { label: 'Dil seçeneği', value: '15+' },
+        { label: 'Kontrol', value: 'AKINCI UI, VR teleoperasyon' },
+        { label: 'Sensörler', value: 'Derinlik kamerası' },
+        { label: 'Acil durdurma', value: 'Var' },
+        { label: 'Proje başlangıcı', value: '10.02.2025' },
+        { label: 'Proje durumu', value: 'Devam ediyor' },
+      ],
+      capabilities: [
+        'Doğal konuşma: Konuşmaları algılar, yapay zekâ ile birden fazla dilde sesli yanıt verir.',
+        'Uyarlanabilir yapı: Bir partner veya iş arkadaşı olarak özelleştirilebilir.',
+        'İnsansı hareket: Üç eksenli kol yapısı ve hareketli bacaklarıyla insana benzer hareket eder.',
+        'Uzaktan kontrol: Hareketleri ve temel işlevleri uzaktan yönetilebilir.',
+        'Denge kontrolü: Gerçek zamanlı kinematik hesaplamalarla hareketini ortama uyarlar.',
+        'Akıllı algılama: Görüntüleme ve algılama sistemleriyle çevresindeki insanları ve nesneleri tanır.',
+      ],
+      useCases: [
+        'Fabrika ve üretim: Saha kontrolleri, devriye ve operasyonel destek.',
+        'Depo ve lojistik: Ürün takibi, yerinde kontroller ve operasyonel destek.',
+        'Etkinlik, fuar ve organizasyonlar: Ziyaretçilerle etkileşim, sohbet, oyun ve dans.',
+        'Perakende: Müşteri bilgilendirme ve yönlendirme.',
+        'Hizmet alanları ve ofisler: Ziyaretçi karşılama, yönlendirme, evrak ve malzeme taşıma.',
+      ],
     },
   },
   {
     id: 'my-ada',
-    name: 'MY ADA',
+    name: 'MyAda',
     category: 'Sosyal Robot',
-    model: 'assets/models/my-ada.glb',
+    accent: '#e8730c',
+    models: { desktop: 'assets/models/my-ada.glb', mobile: 'assets/models/my-ada-mobile.glb' },
     frontAxis: '+z',
-    displayHeight: 1.6,
-    accent: '#ff9a3c',
+    heightM: 1.17,
+    image: 'assets/images/robot-my-ada.webp',
+    imageSmall: 'assets/images/robot-my-ada-400.webp',
     officialUrl: 'https://www.akinrobotics.com/sosyal-robot-my-ada',
+    summary: 'Dokunmatik ekranı, yüz tanıma ve LiDAR teknolojisiyle ziyaretçileri karşılayan, bilgi veren ve personele destek olan sosyal robot.',
+    highlights: ['LiDAR ile otonom navigasyon', 'Otonom şarj', '15+ dil desteği', '8 saate kadar kullanım'],
     content: {
-      overview: { paragraphs: [] },
-      specs: [],
-      capabilities: [],
-      useCases: [],
+      overview: {
+        paragraphs: [
+          'MyAda; dokunmatik ekranı, yüz tanıma özelliği ve LiDAR teknolojisiyle pek çok sektörde hizmet veren bir sosyal robottur.',
+          'Sıcak ve uyarlanabilir yapısıyla ziyaretçileri karşılar, bilgi verir ve çalışanlara destek olur.',
+        ],
+      },
+      specs: [
+        { label: 'Ağırlık', value: '45 kg' },
+        { label: 'Boyutlar', value: '55 × 60 × 117 cm' },
+        { label: 'Batarya', value: 'Lityum-iyon' },
+        { label: 'Kullanım süresi', value: '8 saat (kullanıma göre değişir); otonom şarj desteğiyle 24 saat' },
+        { label: 'Şarj süresi', value: '2,5 saat (hızlı şarj)' },
+        { label: 'Otonom şarj', value: 'Var' },
+        { label: 'Maksimum hız', value: '0,6 m/s' },
+        { label: 'Ekran', value: '10,1 inç' },
+        { label: 'Yüz yapısı', value: 'LCD panel' },
+        { label: 'Dil seçeneği', value: '15+' },
+        { label: 'Kontrol', value: 'ADA UI, AR-GUI, AR-DESIGNER, AR-Mobile' },
+        { label: 'Sensörler', value: 'Düşme koruma, LiDAR, sevme sensörü' },
+        { label: 'Acil durdurma', value: 'Var' },
+        { label: 'Proje başlangıcı', value: '14.01.2026' },
+        { label: 'Proje durumu', value: 'Devam ediyor' },
+      ],
+      capabilities: [
+        'Akıllı algılama: Kamera sistemiyle insanları algılar ve tanır.',
+        'Dinamik yüz: Yüz ekranında ifadeler ve animasyonlar gösterir.',
+        'Doğal konuşma: Yapay zekâ destekli sesli iletişimle çok dilli yanıtlar verir.',
+        'Çevik hareket: Tekerlek mekanizmasıyla 360° hareket edebilir.',
+        'İnsansı hareket: Üç eksenli kol yapısı ve robotik elleriyle fiziksel etkileşim kurar.',
+        'Otonom navigasyon: LiDAR, derinlik kamerası ve engel algılamayla kendi başına hareket eder.',
+        'Uzaktan kontrol: Dokunmatik ekran ve mobil uygulamalarla kontrol, görüntülü görüşme ve içerik yönetimi.',
+        'Uyarlanabilir yapı: Belirli sektörlere veya kullanıcılara göre özelleştirilebilir.',
+      ],
+      useCases: [
+        'Eğitim: Görsel ve işitsel içeriklerle etkileşimli dersler.',
+        'Sağlık: Hastane ve kliniklerde karşılama, yönlendirme ve bilgilendirme.',
+        'Turizm: Otel, müze ve turistik alanlarda ziyaretçi rehberliği.',
+        'Etkinlik, fuar ve organizasyonlar: Konser, açılış ve fuarlarda ziyaretçilerle etkileşim.',
+        'TV, film, tiyatro ve reklam: Barkod okuma ve kampanya videosu oynatma.',
+        'Perakende: Müşteri etkileşimi, satış desteği ve dijital müşteri deneyimi.',
+      ],
+    },
+  },
+  {
+    id: 'mida',
+    name: 'MIDA',
+    category: 'Kişisel Asistan',
+    accent: '#7b3fe4',
+    models: { desktop: 'assets/models/mida.glb', mobile: 'assets/models/mida-mobile.glb' },
+    frontAxis: '+x',
+    heightM: 0.37,
+    image: 'assets/images/robot-mida.webp',
+    imageSmall: 'assets/images/robot-mida-400.webp',
+    officialUrl: 'https://www.akinrobotics.com/kisisel-asistan-mida',
+    summary: 'Konuşan, soruları yanıtlayan ve kullanıcılarıyla birebir etkileşim kuran yapay zekâ destekli masaüstü kişisel asistan robot.',
+    highlights: ['Kompakt masaüstü tasarım', 'Yüz takibi', '15+ dil desteği', 'Ekranda dinamik yüz ifadeleri'],
+    content: {
+      overview: {
+        paragraphs: [
+          'MIDA, yapay zekâ destekli bir masaüstü kişisel asistan ve yardımcı robottur.',
+          'Konuşabilir, soruları yanıtlayabilir; ev, eğitim, sağlık, restoran ve iş ortamlarında kullanılmak üzere tasarlanmıştır.',
+        ],
+      },
+      specs: [
+        { label: 'Ağırlık', value: '2,6 kg' },
+        { label: 'Boyutlar', value: '26 × 23 × 37 cm' },
+        { label: 'Batarya', value: '3 × 18650 lityum pil' },
+        { label: 'Kullanım süresi', value: '1 saat' },
+        { label: 'Şarj süresi', value: '2 saat' },
+        { label: 'Dil seçeneği', value: '15+' },
+        { label: 'Sesli etkileşim', value: 'SR-TTS' },
+        { label: 'Hareket', value: '2 eksen' },
+        { label: 'Ekran', value: '7 inç' },
+        { label: 'Kontrol', value: 'MIDA UI' },
+        { label: 'Sensörler', value: 'Kamera, mikrofon' },
+        { label: 'Proje başlangıcı', value: '08.09.2026' },
+        { label: 'Proje durumu', value: 'Devam ediyor' },
+      ],
+      capabilities: [
+        'Doğal sohbet: Yapay zekâ destekli sesli iletişim.',
+        'Özelleştirilebilir tasarım: Kişisel ve kurumsal kullanıma uyarlanabilir.',
+        'Etkileşimli iletişim: Dahili motorlarıyla kullanıcının yüz hareketlerini takip eder.',
+        'Akıllı asistan: Bilgiye erişim ve günlük işlerde yardım.',
+        'Kompakt tasarım: Masaüstünde kolayca konumlanır.',
+        'Dinamik yüz ifadeleri: Ekranında duygu ifadeleri gösterir.',
+        'Esnek kullanım: Batarya ile ya da güç kaynağına bağlı çalışabilir.',
+      ],
+      useCases: [
+        'Eğitim: Çocuklara öğrenme süreçlerinde eşlik eder.',
+        'Sağlık: Hasta ve ziyaretçilerin sorularını yanıtlar, genel bilgi verir.',
+        'Restoran: Menü ve ürün bilgisi verir, soruları yanıtlar, sipariş alır.',
+        'Kurumsal: Masalarda soruları yanıtlar, günlük iş süreçlerini destekler.',
+        'Ev: Evde kişisel asistan ve fikir ortağı olur.',
+      ],
     },
   },
 ];
 
-/* Bilgi paneli sekmeleri – başlıkları buradan değiştirebilirsiniz. */
 export const PANEL_TABS = [
-  { key: 'overview', label: 'GENEL BAKIŞ' },
-  { key: 'specs', label: 'TEKNİK ÖZELLİKLER' },
-  { key: 'capabilities', label: 'YETENEKLERİ' },
-  { key: 'useCases', label: 'KULLANIM ALANLARI' },
+  { key: 'overview', label: 'Genel Bakış' },
+  { key: 'specs', label: 'Teknik Özellikler' },
+  { key: 'capabilities', label: 'Yetenekleri' },
+  { key: 'useCases', label: 'Kullanım Alanları' },
 ];
 
 export const EMPTY_SECTION_TEXT = 'Bu bölümün içeriği yakında eklenecektir.';
