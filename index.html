@@ -1,0 +1,349 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050b18">
+<title>AkınRobotics | Lansman</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #050b18;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+header {
+  height: 85px;
+  padding: 0 8%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(0,200,255,.15);
+  background: rgba(5,11,24,.95);
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.logo span {
+  color: #00d9ff;
+}
+
+nav {
+  display: flex;
+  gap: 30px;
+}
+
+nav a {
+  color: #aab9ce;
+  text-decoration: none;
+  font-size: 13px;
+  transition: .3s;
+}
+
+nav a:hover {
+  color: #00d9ff;
+}
+
+.hero {
+  min-height: 650px;
+  padding: 100px 8%;
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 80% 50%,
+    rgba(0,130,200,.2), transparent 45%),
+    linear-gradient(120deg,#050b18,#09172c);
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  width: 450px;
+  height: 450px;
+  right: 5%;
+  border: 1px solid rgba(0,217,255,.15);
+  border-radius: 50%;
+  box-shadow:
+    0 0 80px rgba(0,180,255,.12),
+    inset 0 0 80px rgba(0,180,255,.08);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 750px;
+}
+
+.tag {
+  color: #00d9ff;
+  letter-spacing: 5px;
+  font-size: 12px;
+  margin-bottom: 25px;
+}
+
+h1 {
+  font-size: clamp(45px,7vw,85px);
+  line-height: 1.08;
+  margin-bottom: 25px;
+}
+
+h1 span {
+  color: #00d9ff;
+}
+
+.hero p {
+  color: #aab9ce;
+  line-height: 1.8;
+  max-width: 520px;
+  font-size: 16px;
+}
+
+.button {
+  display: inline-block;
+  margin-top: 35px;
+  padding: 16px 30px;
+  color: #00101b;
+  background: #00d9ff;
+  text-decoration: none;
+  font-weight: bold;
+  border-radius: 4px;
+  transition: .3s;
+}
+
+.button:hover {
+  background: #fff;
+  box-shadow: 0 0 25px rgba(0,217,255,.5);
+}
+
+section {
+  padding: 100px 8%;
+}
+
+.section-title {
+  text-align: center;
+  margin-bottom: 55px;
+}
+
+.section-title small {
+  color: #00d9ff;
+  letter-spacing: 4px;
+}
+
+.section-title h2 {
+  font-size: 38px;
+  margin-top: 15px;
+}
+
+.robots {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 30px;
+}
+
+.robot-card {
+  min-height: 330px;
+  border: 1px solid rgba(0,217,255,.2);
+  background: linear-gradient(145deg,#101d32,#08111f);
+  padding: 40px;
+  border-radius: 10px;
+  transition: .3s;
+}
+
+.robot-card:hover {
+  border-color: #00d9ff;
+  transform: translateY(-5px);
+  box-shadow: 0 10px 40px rgba(0,180,255,.1);
+}
+
+.robot-card .number {
+  font-size: 13px;
+  color: #00d9ff;
+  letter-spacing: 3px;
+}
+
+.robot-card h3 {
+  font-size: 32px;
+  margin: 25px 0 15px;
+}
+
+.robot-card p {
+  color: #aab9ce;
+  line-height: 1.8;
+}
+
+.museum {
+  text-align: center;
+  background:
+    radial-gradient(ellipse at center,
+    rgba(0,130,200,.13), transparent 65%),
+    #081323;
+}
+
+.museum p {
+  color: #aab9ce;
+  max-width: 650px;
+  margin: 25px auto;
+  line-height: 1.9;
+}
+
+footer {
+  padding: 35px 8%;
+  text-align: center;
+  color: #73849c;
+  border-top: 1px solid rgba(0,217,255,.15);
+  font-size: 13px;
+}
+
+@media(max-width:700px) {
+  header {
+    height: auto;
+    min-height: 75px;
+    padding: 20px 6%;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+
+  nav {
+    width: 100%;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  nav a {
+    font-size: 11px;
+  }
+
+  .hero {
+    min-height: 560px;
+    padding: 90px 7%;
+  }
+
+  .hero::before {
+    width: 250px;
+    height: 250px;
+    right: -100px;
+  }
+
+  section {
+    padding: 75px 7%;
+  }
+
+  .robots {
+    grid-template-columns: 1fr;
+  }
+
+  .section-title h2 {
+    font-size: 30px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">AKIN<span>ROBOTICS</span></div>
+
+  <nav>
+    <a href="#anasayfa">Ana Sayfa</a>
+    <a href="#robotlar">Robotlarımız</a>
+    <a href="#muzemiz">Robot Müzesi</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="hero" id="anasayfa">
+  <div class="hero-content">
+    <div class="tag">AKINROBOTICS PRESENTS</div>
+
+    <h1>
+      Geleceğe<br>
+      <span>Hoş Geldiniz.</span>
+    </h1>
+
+    <p>
+      Robotik teknolojiler, yapay zekâ ve inovasyon
+      ile geleceğin dünyasını birlikte keşfediyoruz.
+      AkınRobotics'in teknoloji yolculuğuna hoş geldiniz.
+    </p>
+
+    <a href="#robotlar" class="button">
+      Robotlarımızı Keşfedin
+    </a>
+  </div>
+</section>
+
+<section id="robotlar">
+
+  <div class="section-title">
+    <small>OUR TECHNOLOGY</small>
+    <h2>Robotlarımız</h2>
+  </div>
+
+  <div class="robots">
+
+    <div class="robot-card">
+      <div class="number">01 / AKINROBOTICS</div>
+      <h3>Akıncı-5</h3>
+      <p>
+        AkınRobotics'in robotik teknoloji
+        çalışmalarını keşfedin.
+      </p>
+    </div>
+
+    <div class="robot-card">
+      <div class="number">02 / AKINROBOTICS</div>
+      <h3>MIDA</h3>
+      <p>
+        Yapay zekâ ve etkileşim dünyasına
+        yeni bir bakış.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<section class="museum" id="muzemiz">
+
+  <div class="section-title">
+    <small>DISCOVER THE FUTURE</small>
+    <h2>İstanbul Robot Müzesi</h2>
+  </div>
+
+  <p>
+    Robotik teknolojinin gelişimini, yenilikçi
+    projeleri ve geleceğin dünyasını keşfetmeye
+    davetlisiniz.
+  </p>
+
+</section>
+
+</main>
+
+<footer>
+  © AkınRobotics | Tüm Hakları Saklıdır.
+</footer>
+
+</body>
+</html>
+
