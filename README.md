@@ -2,7 +2,9 @@
 
 Statik bir web sitesidir ve GitHub Pages üzerinde sunucu gerektirmeden çalışır.
 
-Ziyaretçinin akışı: **Karşılama → Etkinlik Akışı → Hakkımızda → Robotlarımız → 3D inceleme**
+Ziyaretçinin akışı: **Karşılama → Hakkımızda → Etkinlik Akışı → Değerlendirme Anketi → Robotlarımız → 3D inceleme**
+
+Sitede QR kod bulunmaz; etkinlikteki QR kod ziyaretçiyi doğrudan bu siteye getirir.
 
 ## Performans ilkeleri
 
@@ -28,7 +30,7 @@ akinrobotics-lansman/
 ├── assets/
 │   ├── models/                ← sitenin kullandığı GLB'ler
 │   │   └── original/          ← optimize edilmeden önceki orijinal dosyalar (sitede kullanılmaz)
-│   ├── images/                ← WebP robot görselleri, QR kod
+│   ├── images/                ← WebP robot görselleri
 │   ├── logo/
 │   └── fonts/
 └── tools/optimize-models.mjs  ← modelleri yeniden optimize etmek için (sitede kullanılmaz)
@@ -46,8 +48,14 @@ items: [
 ],
 ```
 
-Dizi boşken sitede "Program akışı yakında burada" kartı, etkinlik akışı bağlantısı ve QR kod görünür.
+Dizi boşken sitede "Program akışı yakında burada" kartı ve (doluysa) `externalUrl` bağlantısı görünür.
 `venue` alanını doldurursanız yer bilgisi başlığın üstünde görünür.
+
+## Değerlendirme anketi
+
+"Ankete Katıl" butonu hem üst menüde (her zaman görünür) hem de "Etkinliği Değerlendirin"
+bölümünde bulunur. Anket yeni sekmede açılır, lansman sayfası kapanmaz.
+Bağlantıyı değiştirmek için `js/robotData.js` → `SITE.survey.url` alanını düzenleyin.
 
 ## Robot modelleri
 
@@ -70,6 +78,7 @@ Optimize edilmiş dosyalarda modelin tasarımı, renkleri ve oranları korunur. 
    - `js/vendor/three/draco/draco_decoder.js`
    - `assets/fonts/` içindeki `rajdhani-*` dosyaları ile `exo-2-*-600-*` ve `exo-2-*-800-*` dosyaları
    - `assets/logo/akinrobotics-logo-white.png`
+   - `assets/images/etkinlik-qr.png`
 3. GitHub web arayüzü tek seferde 100 dosya ve dosya başına 25 MB sınırı koyar. Bu proje bu sınırların altındadır.
 4. Settings → Pages: kaynak `main` dalı, klasör `/ (root)`.
 
@@ -79,7 +88,7 @@ Dosyayı çift tıklayarak açmayın. Klasörde `python -m http.server 8000` ça
 
 ## Doğrudan bağlantılar
 
-- `…/#akis`, `…/#hakkimizda`, `…/#robotlar`
+- `…/#hakkimizda`, `…/#akis`, `…/#anket`, `…/#robotlar`
 - `…/#robot/akinci-5`, `…/#robot/my-ada`, `…/#robot/mida` → ilgili robotun 3D detayını doğrudan açar.
   Telefonun "geri" tuşu detay ekranını kapatır.
 

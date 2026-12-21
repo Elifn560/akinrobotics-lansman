@@ -41,9 +41,11 @@
       <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Menüyü aç">
         <span></span><span></span><span></span>
       </button>
+      <a class="header-cta" data-survey href="https://survey.roboliza.com/survey/6b2928ca660dec71fe5462ec" target="_blank" rel="noopener">Ankete Katıl</a>
       <nav class="main-nav" id="mainNav" aria-label="Ana menü">
-        <a href="#akis">Etkinlik Akışı</a>
         <a href="#hakkimizda">Hakkımızda</a>
+        <a href="#akis">Etkinlik Akışı</a>
+        <a href="#anket">Değerlendirme</a>
         <a href="#robotlar">Robotlarımız</a>
       </nav>
     </div>
@@ -78,19 +80,8 @@
       </div>
     </section>
 
-    <!-- ================= ETKİNLİK AKIŞI ================= -->
-    <section class="section" id="akis" aria-labelledby="akisTitle">
-      <div class="container">
-        <header class="section__head">
-          <p class="eyebrow" id="scheduleMeta">24 ARALIK</p>
-          <h2 class="section__title" id="akisTitle">Etkinlik Akışı</h2>
-        </header>
-        <div class="schedule" id="schedule"></div>
-      </div>
-    </section>
-
     <!-- ================= HAKKIMIZDA ================= -->
-    <section class="section section--tint" id="hakkimizda" aria-labelledby="aboutTitle">
+    <section class="section" id="hakkimizda" aria-labelledby="aboutTitle">
       <div class="container about">
         <div class="about__text">
           <p class="eyebrow">HAKKIMIZDA</p>
@@ -101,6 +92,40 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
         </div>
         <ul class="about__grid" id="aboutGrid"></ul>
+      </div>
+    </section>
+
+    <!-- ================= ETKİNLİK AKIŞI ================= -->
+    <section class="section section--tint" id="akis" aria-labelledby="akisTitle">
+      <div class="container">
+        <header class="section__head">
+          <p class="eyebrow" id="scheduleMeta">24 ARALIK</p>
+          <h2 class="section__title" id="akisTitle">Etkinlik Akışı</h2>
+        </header>
+        <div class="schedule" id="schedule"></div>
+      </div>
+    </section>
+
+    <!-- ================= ETKİNLİK DEĞERLENDİRME ANKETİ ================= -->
+    <section class="section section--tint" id="anket" aria-labelledby="surveyTitle">
+      <div class="container">
+        <div class="survey">
+          <div class="survey__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 6H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2"/><path d="M9 13l2 2 4-4"/></svg>
+          </div>
+          <div class="survey__text">
+            <p class="eyebrow">ETKİNLİK DEĞERLENDİRMESİ</p>
+            <h2 class="section__title" id="surveyTitle">Etkinliği Değerlendirin</h2>
+            <p id="surveyText"></p>
+          </div>
+          <div class="survey__action">
+            <a class="btn btn--primary btn--lg" data-survey href="https://survey.roboliza.com/survey/6b2928ca660dec71fe5462ec" target="_blank" rel="noopener">
+              Ankete Katıl
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+            </a>
+            <span class="survey__note">Anket yeni sekmede açılır.</span>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -121,8 +146,9 @@
     <div class="container site-footer__inner">
       <img src="assets/logo/akinrobotics-logo-dark.webp" alt="AKINROBOTICS" width="600" height="270" loading="lazy">
       <nav aria-label="Alt menü">
-        <a href="#akis">Etkinlik Akışı</a>
         <a href="#hakkimizda">Hakkımızda</a>
+        <a href="#akis">Etkinlik Akışı</a>
+        <a href="#anket">Değerlendirme</a>
         <a href="#robotlar">Robotlarımız</a>
       </nav>
       <p>© <span id="year">2026</span> AKINROBOTICS</p>
